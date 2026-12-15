@@ -1,0 +1,102 @@
+<template>
+  <main>
+    <section class="relative isolate overflow-hidden bg-dusk text-white">
+      <div class="absolute inset-0 -z-10 bg-gradient-to-br from-dusk via-[#2f4e6b] to-[#b9653a] opacity-95"></div>
+      <div class="absolute -right-24 -top-24 -z-10 h-96 w-96 rounded-full bg-ember/30 blur-3xl"></div>
+      <div class="wrap grid items-center gap-12 py-20 md:grid-cols-5 md:py-28">
+        <div class="animate-rise md:col-span-3">
+          <p class="eyebrow !text-white/70">In loving memory</p>
+          <h1 class="h-display mt-4 text-5xl leading-[1.05] sm:text-7xl">Scott Patrick<br />Hannah</h1>
+          <p class="mt-5 text-lg tracking-widest text-white/80">{{ site.born }} &ndash; {{ site.died }}</p>
+          <p class="h-display mt-8 max-w-lg text-2xl italic text-white/90">{{ site.tagline }}</p>
+          <div class="mt-10 flex flex-wrap gap-3">
+            <NuxtLink to="/story" class="inline-flex rounded-full bg-white px-6 py-3 text-sm font-semibold text-dusk hover:bg-sand">Read his story</NuxtLink>
+            <NuxtLink to="/videos" class="inline-flex rounded-full border border-white/50 px-6 py-3 text-sm font-semibold hover:bg-white/10">Watch his videos</NuxtLink>
+          </div>
+        </div>
+        <div v-if="portrait" class="md:col-span-2">
+          <img :src="portrait" alt="Scott" class="aspect-[4/5] w-full rotate-2 rounded-3xl object-cover shadow-2xl ring-8 ring-white/10" @error="portrait = ''" />
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap py-20 text-center">
+      <p class="h-display mx-auto max-w-3xl text-3xl leading-snug text-dusk sm:text-4xl">
+        &ldquo;Scott never knew a stranger. He loved to make people laugh, and he was a friend to all.&rdquo;
+      </p>
+    </section>
+
+    <section class="wrap">
+      <p class="eyebrow">Explore</p>
+      <h2 class="h-display mt-2 text-3xl">A life, in chapters</h2>
+      <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <NuxtLink v-for="c in chapters" :key="c.to" :to="c.to" class="group rounded-2xl border border-ink/10 bg-white p-6 transition hover:-translate-y-1 hover:shadow-lg">
+          <span class="text-3xl">{{ c.icon }}</span>
+          <h3 class="h-display mt-4 text-xl">{{ c.title }}</h3>
+          <p class="mt-2 text-sm text-ink/70">{{ c.text }}</p>
+          <span class="mt-4 inline-block text-sm font-semibold text-ember">{{ c.cta }} &rarr;</span>
+        </NuxtLink>
+      </div>
+    </section>
+
+    <section class="wrap mt-24">
+      <div class="flex items-end justify-between">
+        <div><p class="eyebrow">Watch</p><h2 class="h-display mt-2 text-3xl">In his own words</h2></div>
+        <NuxtLink to="/videos" class="text-sm font-semibold text-ember">All videos &rarr;</NuxtLink>
+      </div>
+      <div class="mt-8 grid grid-cols-2 gap-5 md:grid-cols-4">
+        <VideoCard v-for="(v, i) in featured" :key="v.id" :video="v" @play="idx = i" />
+      </div>
+      <VideoModal :video="idx === null ? null : featured[idx]" :has-prev="idx !== null && idx > 0" :has-next="idx !== null && idx < featured.length - 1" @close="idx = null" @prev="idx!--" @next="idx!++" />
+    </section>
+
+    <section class="wrap mt-24">
+      <p class="eyebrow">Timeline</p>
+      <h2 class="h-display mt-2 text-3xl">Moments that mattered</h2>
+      <ol class="relative mt-10 border-l-2 border-ember/40 pl-8">
+        <li v-for="e in events" :key="e.title" class="relative pb-10 last:pb-0">
+          <span class="absolute -left-[41px] top-1.5 h-4 w-4 rounded-full border-4 border-paper bg-ember"></span>
+          <p class="text-xs font-semibold uppercase tracking-widest text-ember">{{ e.label }}</p>
+          <h3 class="h-display text-xl">{{ e.title }}</h3>
+          <p class="mt-1 max-w-xl text-ink/70">{{ e.text }}</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="wrap mt-24">
+      <div class="rounded-3xl bg-sand p-8 sm:p-12">
+        <p class="eyebrow">Obituary</p>
+        <h2 class="h-display mt-2 text-3xl">Scott Patrick &ldquo;Tater Tot&rdquo; Hannah</h2>
+        <div class="mt-6 grid gap-6 text-[15px] leading-relaxed text-ink/80 md:grid-cols-2">
+          <p v-for="(p, i) in obit" :key="i">{{ p }}</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap mt-24 text-center">
+      <h2 class="h-display text-3xl">Carry his kindness forward</h2>
+      <p class="mx-auto mt-3 max-w-xl text-ink/70">The Scott Hannah Memorial Scholarship, with the 4-H Foundation, rewards people who serve their communities.</p>
+      <NuxtLink to="/give-back" class="btn mt-6">Give back</NuxtLink>
+    </section>
+  </main>
+</template>
+<script setup lang="ts">
+import site from '~/data/site.json'
+import events from '~/data/events.json'
+import obituary from '~/data/obituary.json'
+import videos from '~/data/videos.json'
+const obit = obituary.text.split('\n\n').slice(0, 3)
+const portrait = ref('/images/life/scott1.jpg')
+const idx = ref<number | null>(null)
+const pick = ['Hold On to Tomorrow', 'Help Me', 'Playing Piano', 'Memorial Video']
+const featured = computed(() => {
+  const f = pick.map(p => videos.find(v => v.title.includes(p))).filter(Boolean) as any[]
+  return f.length ? f : videos.slice(0, 4)
+})
+const chapters = [
+  { to: '/story#no-bull', icon: '\u{1F4E3}', title: 'The NO BULL Guys', text: 'From a school video to national TV, standing up to bullying.', cta: 'Read' },
+  { to: '/story#creative', icon: '\u{1F3B9}', title: 'Music & Creativity', text: 'Piano, songs, comedy, and always a camera in hand.', cta: 'Read' },
+  { to: '/story#cancer', icon: '\u{1F397}\uFE0F', title: 'Cancer Journey', text: 'In Scott\'s own words: strength, gratitude and hope.', cta: 'Watch' },
+  { to: '/remembering', icon: '\u{1F54A}\uFE0F', title: 'Remembering Scott', text: 'Stories from friends and family who loved him.', cta: 'Read' }
+]
+</script>

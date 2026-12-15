@@ -1,0 +1,7 @@
+node_modules
+.nuxt
+.output
+dist
+.data
+public/photos
+public/videos/family

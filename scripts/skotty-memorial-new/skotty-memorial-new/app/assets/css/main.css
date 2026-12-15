@@ -1,0 +1,28 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@theme {
+  --color-paper: #faf7f2;
+  --color-ink: #1d2230;
+  --color-dusk: #233a52;
+  --color-ember: #d9743a;
+  --color-sand: #efe7da;
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --animate-rise: rise 0.9s ease-out both;
+  @keyframes rise {
+    0% { opacity: 0; transform: translateY(14px); }
+    100% { opacity: 1; transform: none; }
+  }
+}
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { background-color: var(--color-paper); color: var(--color-ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+}
+
+@utility h-display { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.01em; }
+@utility eyebrow { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.2em; color: var(--color-ember); }
+@utility wrap { margin-inline: auto; max-width: 72rem; padding-inline: 1.25rem; @media (min-width: 40rem) { padding-inline: 2rem; } }
+@utility btn { display: inline-flex; align-items: center; border-radius: 9999px; background-color: var(--color-dusk); color: #fff; padding: 0.75rem 1.5rem; font-size: 0.875rem; font-weight: 600; transition: background-color .2s; &:hover { background-color: var(--color-ink); } }
+@utility btn-ghost { display: inline-flex; align-items: center; border-radius: 9999px; border: 1px solid color-mix(in oklab, var(--color-dusk) 30%, transparent); color: var(--color-dusk); padding: 0.75rem 1.5rem; font-size: 0.875rem; font-weight: 600; transition: all .2s; &:hover { background-color: var(--color-dusk); color: #fff; } }

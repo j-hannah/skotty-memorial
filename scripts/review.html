@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review media</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif;background:#f5f1ea;color:#222}
+header{position:sticky;top:0;z-index:5;background:#1f2a44;color:#fff;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+header h1{font-size:16px;margin:0 12px 0 0}
+button,.tab{border:0;border-radius:999px;padding:7px 14px;font-size:13px;cursor:pointer;background:#ffffff22;color:#fff}
+.tab.on{background:#fff;color:#1f2a44}button.primary{background:#e8a33d;color:#222;font-weight:600}
+#status{margin-left:auto;font-size:13px}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding:14px}
+.card{position:relative;background:#fff;border-radius:8px;overflow:hidden;cursor:pointer;border:3px solid transparent;content-visibility:auto;contain-intrinsic-size:150px 190px}
+.card img{display:block;width:100%;height:150px;object-fit:cover;background:#ddd}
+.card.sel{border-color:#d33}.card.sel img{opacity:.35}
+.card .chk{position:absolute;top:6px;left:6px;width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid #888;text-align:center;line-height:18px;font-weight:700;color:#fff}
+.card.sel .chk{background:#d33;border-color:#d33}
+.card .zoom{position:absolute;top:6px;right:6px;background:#000a;color:#fff;border-radius:6px;padding:2px 7px;font-size:12px}
+.card .meta{padding:4px 6px;font-size:11px;color:#555;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{display:inline-block;border-radius:4px;padding:0 5px;margin-right:3px;color:#fff;font-size:10px}
+.b-screenshot{background:#7a4dd8}.b-duplicate{background:#2a7fd1}.b-nocamera{background:#888}.b-video{background:#2a9d6f}
+#lb{position:fixed;inset:0;background:#000d;display:none;z-index:20;align-items:center;justify-content:center;flex-direction:column;gap:10px}
+#lb.on{display:flex}#lb img,#lb video{max-width:92vw;max-height:78vh;background:#000}
+#lb .bar{color:#fff;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}
+#lb .bar span{max-width:60vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#more{display:block;margin:10px auto 30px;background:#1f2a44}
+.hint{padding:6px 16px;color:#555;font-size:12px}
+</style></head><body>
+<header>
+<h1>Review media</h1>
+<span id="tabs"></span>
+<button id="selVis">Select visible</button><button id="clrVis">Clear visible</button>
+<button class="primary" id="save">Save choices</button>
+<span id="status"></span>
+</header>
+<div class="hint">Click a photo to mark it as hidden from the website (red). Shift-click selects a range. Click &ldquo;View&rdquo; to enlarge. Originals are never changed. Pre-selected items are suggestions; adjust them, then press Save.</div>
+<main id="grid"></main><button id="more">Show more</button>
+<div id="lb"><div id="lbm"></div><div class="bar"><button id="prev">&larr;</button><span id="lbt"></span><button id="tog">Hide / keep (space)</button><button id="next">&rarr;</button><button id="x">Close (esc)</button></div></div>
+<script>
+var items=[],saved={},sel=new Set(),keep=new Set(),suggested=new Set(),tab='all',list=[],limit=300,last=-1,lbIdx=-1,dirty=false;
+var TABS=[['all','All'],['suggested','Suggested'],['screenshot','Screenshots'],['nocamera','No camera info'],['duplicate','Duplicates'],['video','Videos'],['selected','Hidden']];
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+fetch('/data.json').then(function(r){return r.json()}).then(function(d){
+  items=d.items;saved=d.saved;
+  var ex=new Set(saved.exclude||[]);(saved.keep||[]).forEach(function(k){keep.add(k)});
+  items.forEach(function(i){if(i.suggest)suggested.add(i.rel)});
+  items.forEach(function(i){if(ex.has(i.rel)||(i.suggest&&!keep.has(i.rel)))sel.add(i.rel)});
+  buildTabs();render();
+});
+function count(t){return items.filter(function(i){return match(i,t)}).length}
+function match(i,t){
+  if(t==='all')return true;if(t==='suggested')return i.suggest;if(t==='video')return i.kind==='video';
+  if(t==='selected')return sel.has(i.rel);return i.flags.indexOf(t)>=0}
+function buildTabs(){
+  $('tabs').innerHTML='';
+  TABS.forEach(function(t){var b=document.createElement('button');b.className='tab'+(tab===t[0]?' on':'');
+    b.textContent=t[1]+' '+(t[0]==='selected'?sel.size:count(t[0]));b.onclick=function(){tab=t[0];limit=300;buildTabs();render()};$('tabs').appendChild(b)})}
+function render(){
+  list=items.filter(function(i){return match(i,tab)});
+  if(tab==='duplicate')list.sort(function(a,b){return (a.group||0)-(b.group||0)||(a.dupOf?1:0)-(b.dupOf?1:0)});
+  var g=$('grid');g.innerHTML='';
+  list.slice(0,limit).forEach(function(it,idx){
+    var c=document.createElement('div');c.className='card'+(sel.has(it.rel)?' sel':'');c.dataset.rel=it.rel;
+    var badges=it.flags.map(function(f){var t=f==='duplicate'&&!it.dupOf?'best copy':f;return '<span class="badge b-'+f+'">'+t+'</span>'}).join('')+(it.kind==='video'?'<span class="badge b-video">video</span>':'');
+    c.innerHTML='<div class="chk">'+(sel.has(it.rel)?'&check;':'')+'</div><span class="zoom">View</span>'+
+      (it.thumb?'<img loading="lazy" src="'+it.thumb+'">':'<img alt="no preview">')+
+      '<div class="meta" title="'+esc(it.rel)+'">'+badges+esc(it.rel.split('/').pop())+'</div>';
+    c.onclick=function(e){
+      if(e.target.className==='zoom'){openLb(idx);return}
+      if(e.shiftKey&&last>=0){var a=Math.min(last,idx),b=Math.max(last,idx),on=!sel.has(it.rel);
+        for(var k=a;k<=b;k++)set(list[k].rel,on)} else set(it.rel,!sel.has(it.rel));
+      last=idx;refresh()};
+    g.appendChild(c)});
+  $('more').style.display=list.length>limit?'block':'none';
+  $('more').textContent='Show more ('+(list.length-limit)+' left)';
+  status()}
+function set(rel,on){if(on)sel.add(rel);else sel.delete(rel);dirty=true}
+function refresh(){document.querySelectorAll('.card').forEach(function(c){var on=sel.has(c.dataset.rel);c.classList.toggle('sel',on);c.querySelector('.chk').innerHTML=on?'&check;':''});buildTabs();status()}
+function status(){$('status').textContent=sel.size+' of '+items.length+' hidden from website'+(dirty?' (unsaved)':'')}
+$('more').onclick=function(){limit+=300;render()};
+$('selVis').onclick=function(){list.forEach(function(i){set(i.rel,true)});refresh()};
+$('clrVis').onclick=function(){list.forEach(function(i){set(i.rel,false)});refresh()};
+$('save').onclick=function(){
+  var exclude=Array.from(sel),keepList=Array.from(suggested).filter(function(r){return !sel.has(r)});
+  fetch('/save',{method:'POST',body:JSON.stringify({exclude:exclude,keep:keepList})}).then(function(r){return r.json()}).then(function(j){dirty=false;status();alert('Saved. '+j.count+' items will be left out of the website next time you run: npm run photos')}).catch(function(e){alert('Save failed: '+e)})};
+window.onbeforeunload=function(){return dirty?'You have unsaved changes':undefined};
+function openLb(i){lbIdx=i;var it=list[i];$('lb').classList.add('on');
+  var src='/orig?p='+encodeURIComponent(it.rel);
+  $('lbm').innerHTML=it.kind==='video'?'<video controls autoplay src="'+src+'"></video>':'<img src="'+src+'" onerror="this.onerror=null;this.src=\''+it.thumb+'\'">';
+  $('lbt').textContent=it.rel+(it.dupOf?'  (duplicate of '+it.dupOf+')':'')+(sel.has(it.rel)?'  [HIDDEN]':'')}
+function closeLb(){$('lb').classList.remove('on');$('lbm').innerHTML=''}
+function step(d){var n=lbIdx+d;if(n>=0&&n<Math.min(list.length,limit))openLb(n)}
+$('x').onclick=closeLb;$('prev').onclick=function(){step(-1)};$('next').onclick=function(){step(1)};
+$('tog').onclick=function(){var r=list[lbIdx].rel;set(r,!sel.has(r));refresh();openLb(lbIdx)};
+document.addEventListener('keydown',function(e){if(!$('lb').classList.contains('on'))return;
+  if(e.key==='Escape')closeLb();if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1);if(e.key===' '){e.preventDefault();$('tog').click()}});
+</script></body></html>
