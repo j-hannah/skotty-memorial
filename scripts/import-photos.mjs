@@ -94,9 +94,17 @@ if (doPhotos) {
       } catch {}
       if (!date) date = statSync(full).mtime.toISOString()
       const img = sharp(buf, { failOn: 'none' }).rotate()
-      await img.clone().resize({ width: 600 }).webp({ quality: 75 }).toFile(join(out, 'thumb', name))
+      const thumbnail = await img.clone().resize({ width: 600 }).webp({ quality: 75 }).toFile(join(out, 'thumb', name))
       await img.clone().resize({ width: 1800, withoutEnlargement: true }).webp({ quality: 82 }).toFile(join(out, 'full', name))
-      manifest.push({ file: name, thumb: `/photos/thumb/${name}`, full: `/photos/full/${name}`, date, alt: '' })
+      manifest.push({
+        file: name,
+        thumb: `/photos/thumb/${name}`,
+        full: `/photos/full/${name}`,
+        width: thumbnail.width,
+        height: thumbnail.height,
+        date,
+        alt: '',
+      })
     } catch (e) {
       console.warn('skipped photo', rel, e.message)
     }

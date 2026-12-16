@@ -14,17 +14,27 @@
     <div v-if="visible.length < shown.length" class="mt-10 text-center">
       <button class="btn-ghost" @click="limit += 24">Show more ({{ shown.length - visible.length }} left)</button>
     </div>
-    <VideoModal :video="idx === null ? null : visible[idx]" :has-prev="idx !== null && idx > 0" :has-next="idx !== null && idx < visible.length - 1" @close="idx = null" @prev="idx!--" @next="idx!++" />
+    <VideoModal :video="idx === null ? null : visible[idx]" :has-prev="idx !== null && idx > 0" :has-next="idx !== null && idx < visible.length - 1" @close="idx = null" @prev="prev" @next="next" />
   </main>
 </template>
 <script setup lang="ts">
 import videos from '~/data/videos.json'
-const tabs = ['All', 'NO BULL', 'Music', 'Comedy & Fun', 'Tribute', 'TikTok']
+const tabs = ['All', 'NO BULL', 'Music', 'Tribute', 'TikTok']
 const tab = ref('All')
 const limit = ref(24)
 const idx = ref<number | null>(null)
-const shown = computed(() => tab.value === 'All' ? videos : videos.filter(v => v.category === tab.value))
+const runtimeConfig = useRuntimeConfig()
+const omittedVideoPaths = new Set(runtimeConfig.public.omittedVideoPaths)
+const excludedVideoIds = new Set(runtimeConfig.public.excludedVideoIds)
+const availableVideos = computed(() => videos.filter(v => !omittedVideoPaths.has(v.video) && !excludedVideoIds.has(v.id)))
+const shown = computed(() => tab.value === 'All' ? availableVideos.value : availableVideos.value.filter(v => v.category === tab.value))
 const visible = computed(() => shown.value.slice(0, limit.value))
-const count = (t: string) => t === 'All' ? videos.length : videos.filter(v => v.category === t).length
+const count = (t: string) => t === 'All' ? availableVideos.value.length : availableVideos.value.filter(v => v.category === t).length
+const prev = () => {
+  if (idx.value !== null && idx.value > 0) idx.value -= 1
+}
+const next = () => {
+  if (idx.value !== null && idx.value < visible.value.length - 1) idx.value += 1
+}
 watch(tab, () => { limit.value = 24; idx.value = null })
 </script>

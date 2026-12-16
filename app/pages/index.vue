@@ -14,8 +14,12 @@
             <NuxtLink to="/videos" class="inline-flex rounded-full border border-white/50 px-6 py-3 text-sm font-semibold hover:bg-white/10">Watch his videos</NuxtLink>
           </div>
         </div>
-        <div v-if="portrait" class="md:col-span-2">
-          <img :src="portrait" alt="Scott" class="aspect-[4/5] w-full rotate-2 rounded-3xl object-cover shadow-2xl ring-8 ring-white/10" @error="portrait = ''" />
+        <div class="md:col-span-2">
+          <div class="relative aspect-[4/5] w-full rotate-2 overflow-hidden rounded-3xl shadow-2xl ring-8 ring-white/10">
+            <Transition name="home-photo">
+              <img :key="homePhotos[currentPhoto]" :src="homePhotos[currentPhoto]" alt="Scott" class="absolute inset-0 h-full w-full object-cover" />
+            </Transition>
+          </div>
         </div>
       </div>
     </section>
@@ -47,7 +51,7 @@
       <div class="mt-8 grid grid-cols-2 gap-5 md:grid-cols-4">
         <VideoCard v-for="(v, i) in featured" :key="v.id" :video="v" @play="idx = i" />
       </div>
-      <VideoModal :video="idx === null ? null : featured[idx]" :has-prev="idx !== null && idx > 0" :has-next="idx !== null && idx < featured.length - 1" @close="idx = null" @prev="idx!--" @next="idx!++" />
+      <VideoModal :video="idx === null ? null : featured[idx]" :has-prev="idx !== null && idx > 0" :has-next="idx !== null && idx < featured.length - 1" @close="idx = null" @prev="prev" @next="next" />
     </section>
 
     <section class="wrap mt-24">
@@ -86,12 +90,47 @@ import events from '~/data/events.json'
 import obituary from '~/data/obituary.json'
 import videos from '~/data/videos.json'
 const obit = obituary.text.split('\n\n').slice(0, 3)
-const portrait = ref('/images/life/scott1.jpg')
+const homePhotos = [
+  '/photos/favs/CE9825CC-58B3-44F2-9763-87F78E30E193.jpg',
+  '/photos/favs/DSC02840 (2).jpeg',
+  '/photos/favs/DSC08746 (1).jpeg',
+  '/photos/favs/IMG_2763.JPG',
+  '/photos/favs/IMG_5483 (2).jpeg',
+  '/photos/favs/IMG_5623 (1).jpeg'
+]
+const currentPhoto = ref(0)
 const idx = ref<number | null>(null)
 const pick = ['Hold On to Tomorrow', 'Help Me', 'Playing Piano', 'Memorial Video']
+const runtimeConfig = useRuntimeConfig()
+const omittedVideoPaths = new Set(runtimeConfig.public.omittedVideoPaths)
+const excludedVideoIds = new Set(runtimeConfig.public.excludedVideoIds)
 const featured = computed(() => {
-  const f = pick.map(p => videos.find(v => v.title.includes(p))).filter(Boolean) as any[]
-  return f.length ? f : videos.slice(0, 4)
+  const availableVideos = videos.filter(v => !omittedVideoPaths.has(v.video) && !excludedVideoIds.has(v.id))
+  const f = pick.map(p => availableVideos.find(v => v.title.includes(p))).filter(Boolean) as any[]
+  return f.length ? f : availableVideos.slice(0, 4)
+})
+const prev = () => {
+  if (idx.value !== null && idx.value > 0) idx.value -= 1
+}
+const next = () => {
+  if (idx.value !== null && idx.value < featured.value.length - 1) idx.value += 1
+}
+const preloadNextPhoto = () => {
+  const image = new Image()
+  image.src = homePhotos[(currentPhoto.value + 1) % homePhotos.length]
+}
+let slideshowTimer: ReturnType<typeof setInterval> | undefined
+onMounted(() => {
+  if (homePhotos.length > 1) {
+    preloadNextPhoto()
+    slideshowTimer = setInterval(() => {
+      currentPhoto.value = (currentPhoto.value + 1) % homePhotos.length
+      preloadNextPhoto()
+    }, 8000)
+  }
+})
+onBeforeUnmount(() => {
+  if (slideshowTimer) clearInterval(slideshowTimer)
 })
 const chapters = [
   { to: '/story#no-bull', icon: '\u{1F4E3}', title: 'The NO BULL Guys', text: 'From a school video to national TV, standing up to bullying.', cta: 'Read' },
@@ -100,3 +139,21 @@ const chapters = [
   { to: '/remembering', icon: '\u{1F54A}\uFE0F', title: 'Remembering Scott', text: 'Stories from friends and family who loved him.', cta: 'Read' }
 ]
 </script>
+<style scoped>
+.home-photo-enter-active,
+.home-photo-leave-active {
+  transition: opacity 2.5s ease-in-out;
+}
+
+.home-photo-enter-from,
+.home-photo-leave-to {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-photo-enter-active,
+  .home-photo-leave-active {
+    transition-duration: 0s;
+  }
+}
+</style>

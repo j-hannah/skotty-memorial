@@ -152,8 +152,8 @@ const items = [...P, ...V].map(it => {
   return { ...rest, flags, suggest: isShot || !!it.dupOf }
 }).sort((a, b) => a.date.localeCompare(b.date))
 
-let saved = { exclude: [], keep: [] }
-if (existsSync(exFile)) { try { saved = { exclude: [], keep: [], ...JSON.parse(readFileSync(exFile, 'utf8')) } } catch {} }
+let saved = { exclude: [], keep: [], excludeVideoIds: [] }
+if (existsSync(exFile)) { try { saved = { exclude: [], keep: [], excludeVideoIds: [], ...JSON.parse(readFileSync(exFile, 'utf8')) } } catch {} }
 const stats = { photos: P.length, videos: V.length, shots: items.filter(i => i.flags.includes('screenshot')).length, dups: items.filter(i => i.dupOf).length }
 console.log(`Photos ${stats.photos}, videos ${stats.videos}; suggested screenshots ${stats.shots}, suggested duplicates ${stats.dups}`)
 
@@ -193,7 +193,12 @@ const server = http.createServer((req, res) => {
         try {
           const j = JSON.parse(body)
           const ok = r => typeof r === 'string' && byRel.has(r)
-          const data = { exclude: (j.exclude ?? []).filter(ok).sort(), keep: (j.keep ?? []).filter(ok).sort() }
+          const current = new Set(byRel.keys())
+          const data = {
+            exclude: [...new Set([...(saved.exclude ?? []).filter(r => !current.has(r)), ...(j.exclude ?? []).filter(ok)])].sort(),
+            keep: [...new Set([...(saved.keep ?? []).filter(r => !current.has(r)), ...(j.keep ?? []).filter(ok)])].sort(),
+            excludeVideoIds: saved.excludeVideoIds ?? [],
+          }
           await writeFile(exFile, JSON.stringify(data, null, 1))
           console.log(`Saved ${data.exclude.length} excluded to ${exFile}`)
           send(res, 200, JSON.stringify({ ok: true, count: data.exclude.length }), 'application/json')

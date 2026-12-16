@@ -20,8 +20,22 @@ npm run dev
 ```
 Adjust the old paths if your folders differ. `npm run generate` makes a static site.
 
+## Deploy to Cloudflare
+
+Authenticate Wrangler with `npx wrangler login`, then run:
+
+```
+npm run deploy
+```
+
+The deploy script builds the app, includes referenced MP4s from `public/videos` and the old site's video folder, removes generated static assets larger than 25 MiB, and deploys with Wrangler. Oversized videos are also hidden from the deployed video lists.
+
+The script searches `public/videos` and, by default, the sibling `..\skotty-memorial\public\videos` folder for the old site's TikTok videos. Set `LEGACY_VIDEO_DIR` if that folder is elsewhere.
+
+Video removals are tracked in `app/data/media-exclude.json`. TikTok file paths are preselected by `npm run review` when reviewing `public/videos`; excluded video IDs also stay hidden from the site and are preserved when the review is saved.
+
 ## What came from the old site
-- Obituary, tagline, timeline events, scholarship page (GoFundMe widget, 4-H Foundation), cancer journey page with Scott's own words and Vimeo video.
+- Obituary, tagline, timeline events, scholarship and giving page, cancer journey page with Scott's own words and Vimeo video.
 - 190 videos (182 TikTok @skottyboyy, 8 YouTube) plus more YouTube videos, with the TikTok/YouTube filter and previous/next modal.
 
 ## Changed on purpose
