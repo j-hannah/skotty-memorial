@@ -22,6 +22,7 @@ const links = [
   { to: '/story', label: 'His Story' },
   { to: '/videos', label: 'Videos' },
   { to: '/photos', label: 'Photos' },
+  { to: '/social', label: 'Social' },
   { to: '/remembering', label: 'Remembering' },
   { to: '/give-back', label: 'Give Back' }
 ]

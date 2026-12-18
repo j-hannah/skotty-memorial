@@ -1,8 +1,8 @@
 <template>
   <main>
-    <section class="relative isolate overflow-hidden bg-dusk text-white">
-      <div class="absolute inset-0 -z-10 bg-gradient-to-br from-dusk via-[#2f4e6b] to-[#b9653a] opacity-95"></div>
-      <div class="absolute -right-24 -top-24 -z-10 h-96 w-96 rounded-full bg-ember/30 blur-3xl"></div>
+    <section class="relative isolate overflow-hidden bg-[#49375f] text-white">
+      <div class="absolute inset-0 -z-10 bg-[linear-gradient(135deg,#49375f_0%,#88799d_72%,#d8b15e_100%)] opacity-95"></div>
+      <div class="absolute -right-24 -top-24 -z-10 h-96 w-96 rounded-full bg-[#f0d18b]/30 blur-3xl"></div>
       <div class="wrap grid items-center gap-12 py-20 md:grid-cols-5 md:py-28">
         <div class="animate-rise md:col-span-3">
           <p class="eyebrow !text-white/70">In loving memory</p>
@@ -28,6 +28,25 @@
       <p class="h-display mx-auto max-w-3xl text-3xl leading-snug text-dusk sm:text-4xl">
         &ldquo;Scott never knew a stranger. He loved to make people laugh, and he was a friend to all.&rdquo;
       </p>
+    </section>
+
+    <section class="wrap mb-16" aria-labelledby="on-this-day-heading">
+      <div class="rounded-3xl bg-sand p-6 sm:p-9">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p class="eyebrow">From the archives</p>
+            <h2 id="on-this-day-heading" class="h-display mt-2 text-3xl">On this day</h2>
+            <p class="mt-2 text-sm text-ink/65">Posts Scott shared on this date in years past.</p>
+          </div>
+          <NuxtLink to="/social" class="text-sm font-semibold text-ember hover:underline">Explore all social posts &rarr;</NuxtLink>
+        </div>
+        <p v-if="onThisDayLoading" class="mt-6 text-sm text-ink/60">Looking through the archives&hellip;</p>
+        <p v-else-if="onThisDayError" class="mt-6 text-sm text-ink/70">Today&rsquo;s archive could not be loaded. Please try the social feed instead.</p>
+        <p v-else-if="!onThisDayPosts.length" class="mt-6 text-sm text-ink/70">No posts were found for this date. Browse the full social archive to explore more memories.</p>
+        <div v-else class="mt-6 grid gap-4 md:grid-cols-3">
+          <SocialPostCard v-for="post in onThisDayPosts" :key="post.id" :post="post" compact />
+        </div>
+      </div>
     </section>
 
     <section class="wrap">
@@ -89,6 +108,7 @@ import site from '~/data/site.json'
 import events from '~/data/events.json'
 import obituary from '~/data/obituary.json'
 import videos from '~/data/videos.json'
+import type { SocialPost } from '~/utils/socialPosts'
 const obit = obituary.text.split('\n\n').slice(0, 3)
 const homePhotos = [
   '/photos/favs/CE9825CC-58B3-44F2-9763-87F78E30E193.jpg',
@@ -100,6 +120,9 @@ const homePhotos = [
 ]
 const currentPhoto = ref(0)
 const idx = ref<number | null>(null)
+const onThisDayPosts = ref<SocialPost[]>([])
+const onThisDayLoading = ref(true)
+const onThisDayError = ref(false)
 const pick = ['Hold On to Tomorrow', 'Help Me', 'Playing Piano', 'Memorial Video']
 const runtimeConfig = useRuntimeConfig()
 const omittedVideoPaths = new Set(runtimeConfig.public.omittedVideoPaths)
@@ -121,6 +144,7 @@ const preloadNextPhoto = () => {
 }
 let slideshowTimer: ReturnType<typeof setInterval> | undefined
 onMounted(() => {
+  void loadOnThisDayPosts()
   if (homePhotos.length > 1) {
     preloadNextPhoto()
     slideshowTimer = setInterval(() => {
@@ -129,6 +153,23 @@ onMounted(() => {
     }, 8000)
   }
 })
+
+const loadOnThisDayPosts = async () => {
+  const today = new Date()
+  const monthDay = `${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
+
+  try {
+    onThisDayPosts.value = await $fetch<SocialPost[]>('/api/social/on-this-day', {
+      query: { monthDay, year: today.getFullYear() }
+    })
+  } catch (error) {
+    console.error('Could not load On this day social posts.', error)
+    onThisDayError.value = true
+  } finally {
+    onThisDayLoading.value = false
+  }
+}
+
 onBeforeUnmount(() => {
   if (slideshowTimer) clearInterval(slideshowTimer)
 })

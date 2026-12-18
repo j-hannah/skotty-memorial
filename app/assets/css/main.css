@@ -2,11 +2,11 @@
 @plugin "@tailwindcss/typography";
 
 @theme {
-  --color-paper: #faf7f2;
-  --color-ink: #1d2230;
-  --color-dusk: #233a52;
-  --color-ember: #d9743a;
-  --color-sand: #efe7da;
+  --color-paper: #faf7fc;
+  --color-ink: #292431;
+  --color-dusk: #49375f;
+  --color-ember: #b78335;
+  --color-sand: #efe5d0;
   --font-display: "Fraunces", Georgia, serif;
   --font-sans: "Inter", system-ui, sans-serif;
   --animate-rise: rise 0.9s ease-out both;
