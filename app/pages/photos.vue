@@ -1,76 +1,244 @@
 <template>
-  <main class="wrap py-16">
-    <p class="eyebrow">Photos</p>
-    <h1 class="h-display mt-2 text-5xl">Moments with Scotty</h1>
-    <div v-if="!photos.length" class="mt-8 rounded-2xl border border-dashed border-ink/20 p-8 text-ink/60">
-      Photos will appear here after you run <code>npm run photos</code> (see README).
+  <main>
+    <PageIntro
+      eyebrow="Social photos"
+      title="Moments with Scotty"
+      description="Photos shared on Facebook and Instagram, collected in one place."
+    />
+    <div class="wrap py-10">
+
+    <section class="grid gap-4 rounded-2xl border border-ink/10 bg-white p-5 sm:grid-cols-2 lg:grid-cols-4" aria-label="Photo filters">
+      <label class="text-sm font-medium text-ink/80">
+        Source
+        <select v-model="sourceFilter" class="mt-2 block w-full rounded-lg border border-ink/20 bg-paper px-3 py-2.5">
+          <option value="all">All sources</option>
+          <option value="facebook-posted">Facebook · Posted</option>
+          <option value="facebook-tagged">Facebook · Tagged</option>
+          <option value="facebook-scott">Facebook · Scott&rsquo;s posts</option>
+          <option value="facebook-timeline">Facebook · On Scott&rsquo;s timeline</option>
+          <option value="instagram-sqwa">Instagram · @scottysqwa</option>
+          <option value="instagram-films">Instagram · @scottyfilmsmedia</option>
+        </select>
+      </label>
+      <label class="text-sm font-medium text-ink/80">
+        From
+        <input v-model="fromDate" type="date" class="mt-2 block w-full rounded-lg border border-ink/20 bg-paper px-3 py-2.5" />
+      </label>
+      <label class="text-sm font-medium text-ink/80">
+        To
+        <input v-model="toDate" type="date" class="mt-2 block w-full rounded-lg border border-ink/20 bg-paper px-3 py-2.5" />
+      </label>
+      <label class="text-sm font-medium text-ink/80">
+        Sort by date
+        <select v-model="sortOrder" class="mt-2 block w-full rounded-lg border border-ink/20 bg-paper px-3 py-2.5">
+          <option value="newest">Newest first</option>
+          <option value="oldest">Oldest first</option>
+        </select>
+      </label>
+    </section>
+
+    <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+      <p class="text-sm text-ink/65" aria-live="polite">
+        Showing {{ visiblePhotos.length }} of {{ totalPhotos }} photos
+      </p>
+      <button
+        v-if="sourceFilter !== 'all' || fromDate || toDate || sortOrder !== 'newest'"
+        class="text-sm font-semibold text-ember hover:underline"
+        @click="clearFilters"
+      >Clear filters</button>
     </div>
-    <div ref="gallery" class="mt-10 columns-2 gap-4 md:columns-3 lg:columns-4">
-      <button v-for="(p, i) in visiblePhotos" :key="p.file" class="mb-4 block w-full overflow-hidden rounded-xl bg-ink/5" @click="cur = i">
-        <img
-          :src="p.thumb"
-          :alt="p.alt || 'Scott'"
-          :width="p.width"
-          :height="p.height"
-          :class="loadedPhotos.has(p.file) ? 'opacity-100' : 'opacity-0'"
-          loading="lazy"
-          decoding="async"
-          class="block h-auto w-full transition duration-500 hover:scale-105"
-          @load="markPhotoLoaded(p.file)"
-          @error="markPhotoLoaded(p.file)"
-        />
-      </button>
+
+    <p v-if="status === 'pending'" class="mt-8 text-center text-sm text-ink/60">Loading social photos&hellip;</p>
+    <p v-else-if="error" class="mt-8 rounded-xl border border-red-300 bg-white p-5 text-sm text-red-800">
+      The photo archive could not be loaded.
+      <button class="ml-2 font-semibold underline" @click="refresh()">Try again</button>
+    </p>
+    <div v-else-if="visiblePhotos.length" class="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+      <SocialPhotoCard
+        v-for="(photo, index) in visiblePhotos"
+        :key="photo.id"
+        :photo="photo"
+        @open="selectedIndex = index"
+      />
     </div>
-    <div v-if="visiblePhotos.length < photos.length" ref="sentinel" class="mt-8 flex justify-center">
-      <button v-if="!autoLoadAvailable" class="btn-ghost" @click="loadMore">Load more photos</button>
-      <span v-else class="sr-only" aria-live="polite">Scroll to load more photos</span>
+    <div v-else-if="!totalPhotos" class="mt-5 rounded-2xl border border-dashed border-ink/20 bg-white p-10 text-center">
+      <h2 class="h-display text-2xl">No photos match these filters</h2>
+      <p class="mt-2 text-sm text-ink/65">Try a different source or date range.</p>
     </div>
-    <div v-if="cur !== null" class="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4" @click.self="cur = null">
-      <button class="absolute left-3 text-5xl text-white/70 hover:text-white" aria-label="Previous" @click="step(-1)">&lsaquo;</button>
-      <img :src="photos[cur].full" :alt="photos[cur].alt || 'Scott'" class="max-h-[92vh] max-w-full rounded-lg" />
-      <button class="absolute right-3 text-5xl text-white/70 hover:text-white" aria-label="Next" @click="step(1)">&rsaquo;</button>
-      <button class="absolute right-5 top-4 text-4xl text-white/80" aria-label="Close" @click="cur = null">&times;</button>
+
+    <p v-if="loadingMore" role="status" class="mt-8 text-center text-sm text-ink/60">Loading more photos&hellip;</p>
+    <p v-if="loadMoreError" role="alert" class="mt-8 text-center text-sm text-red-800">
+      More photos could not be loaded.
+      <button class="ml-2 font-semibold underline" @click="loadMore">Try again</button>
+    </p>
+    <InfiniteScrollSentinel v-if="hasMore && !loadMoreError && !error" @visible="loadMore" />
+
+    <div
+      v-if="selectedPhoto"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Photo viewer"
+      @click.self="selectedIndex = null"
+    >
+      <button class="absolute left-3 text-5xl text-white/70 hover:text-white" aria-label="Previous photo" @click="step(-1)">&lsaquo;</button>
+      <div class="max-h-full max-w-5xl overflow-y-auto rounded-xl bg-paper p-4 shadow-2xl sm:p-6">
+        <img :src="selectedPhoto.image" :alt="selectedPhoto.alt || `Photo from ${selectedPhoto.sourceLabel}`" class="mx-auto max-h-[72vh] max-w-full rounded-lg object-contain" />
+        <div class="mt-4 flex flex-wrap items-baseline justify-between gap-2">
+          <p class="font-semibold text-dusk">{{ selectedPhoto.sourceLabel }}</p>
+          <time v-if="selectedPhoto.dateIso" :datetime="selectedPhoto.dateIso" class="text-sm text-ink/60">{{ selectedDate }}</time>
+        </div>
+        <p v-if="selectedPhoto.caption" class="mt-3 whitespace-pre-line text-sm leading-relaxed text-ink/80">{{ selectedPhoto.caption }}</p>
+        <div v-if="selectedHasEngagement" class="mt-3 flex flex-wrap gap-4 text-sm text-ink/65">
+          <span v-if="selectedPhoto.reactionsCount !== null && selectedPhoto.reactionsCount > 0">{{ selectedPhoto.reactionsCount.toLocaleString() }} reactions</span>
+          <span v-if="selectedPhoto.likesCount !== null && selectedPhoto.likesCount > 0">{{ selectedPhoto.likesCount.toLocaleString() }} likes</span>
+          <span v-if="selectedPhoto.commentsCount !== null && selectedPhoto.commentsCount > 0">{{ selectedPhoto.commentsCount.toLocaleString() }} comments</span>
+          <span v-if="selectedPhoto.sharesCount !== null && selectedPhoto.sharesCount > 0">{{ selectedPhoto.sharesCount.toLocaleString() }} shares</span>
+          <span v-if="selectedPhoto.viewsCount !== null && selectedPhoto.viewsCount > 0">{{ selectedPhoto.viewsCount.toLocaleString() }} views</span>
+        </div>
+        <a v-if="selectedPhoto.postUrl" :href="selectedPhoto.postUrl" target="_blank" rel="noopener noreferrer" class="mt-4 inline-block text-sm font-semibold text-ember hover:underline">
+          View original post <span aria-hidden="true">&rarr;</span>
+        </a>
+      </div>
+      <button class="absolute right-3 text-5xl text-white/70 hover:text-white" aria-label="Next photo" @click="step(1)">&rsaquo;</button>
+      <button class="absolute right-5 top-3 text-4xl text-white/80" aria-label="Close photo viewer" @click="selectedIndex = null">&times;</button>
+    </div>
     </div>
   </main>
 </template>
+
 <script setup lang="ts">
-import photos from '~/data/photos.json'
-const batchSize = 48
-const cur = ref<number | null>(null)
-const visibleCount = ref(batchSize)
-const visiblePhotos = computed(() => photos.slice(0, visibleCount.value))
-const gallery = ref<HTMLElement | null>(null)
-const loadedPhotos = reactive(new Set<string>())
-const sentinel = ref<HTMLElement | null>(null)
-const autoLoadAvailable = ref(false)
-let photoObserver: IntersectionObserver | undefined
-const markPhotoLoaded = (file: string) => loadedPhotos.add(file)
-const loadMore = () => {
-  visibleCount.value = Math.min(visibleCount.value + batchSize, photos.length)
+import type { SocialPhoto, SocialPhotoFilter } from '~/utils/socialPhotos'
+
+interface SocialPhotoResponse {
+  photos: SocialPhoto[]
+  total: number
+  page: number
+  pageSize: number
 }
-const step = (d: number) => { cur.value = (cur.value! + d + photos.length) % photos.length }
-const handleKeydown = (e: KeyboardEvent) => {
-  if (cur.value === null) return
-  if (e.key === 'Escape') cur.value = null
-  if (e.key === 'ArrowLeft') step(-1)
-  if (e.key === 'ArrowRight') step(1)
-}
-onMounted(() => {
-  gallery.value?.querySelectorAll('img').forEach((image, index) => {
-    const file = visiblePhotos.value[index]?.file
-    if (file && image.complete) markPhotoLoaded(file)
-  })
-  if ('IntersectionObserver' in window) {
-    autoLoadAvailable.value = true
-    photoObserver = new IntersectionObserver(([entry]) => {
-      if (entry?.isIntersecting) loadMore()
-    }, { rootMargin: '700px 0px' })
-    if (sentinel.value) photoObserver.observe(sentinel.value)
+
+useSeoMeta({
+  title: 'Social Photos | Scott P. Hannah',
+  description: 'Photos Scott shared on Facebook and Instagram.',
+})
+
+const pageSize = 48
+const sourceFilter = ref<SocialPhotoFilter>('all')
+const fromDate = ref('')
+const toDate = ref('')
+const sortOrder = ref<'newest' | 'oldest'>('newest')
+const currentPage = ref(1)
+const selectedIndex = ref<number | null>(null)
+const query = computed(() => ({
+  source: sourceFilter.value,
+  from: fromDate.value || undefined,
+  to: toDate.value || undefined,
+  sort: sortOrder.value,
+  page: 1,
+}))
+
+const { data: photoResponse, status, error, refresh } = await useFetch<SocialPhotoResponse>('/api/social/photos', {
+  query,
+  default: () => ({ photos: [], total: 0, page: 1, pageSize }),
+})
+
+const visiblePhotos = ref<SocialPhoto[]>([])
+const totalPhotos = ref(0)
+const loadingMore = ref(false)
+const loadMoreError = ref(false)
+const hasMore = computed(() => visiblePhotos.value.length < totalPhotos.value)
+const selectedPhoto = computed(() => selectedIndex.value === null ? null : visiblePhotos.value[selectedIndex.value] ?? null)
+const selectedHasEngagement = computed(() => {
+  const photo = selectedPhoto.value
+  return !!photo && (
+    (photo.reactionsCount !== null && photo.reactionsCount > 0) ||
+    (photo.likesCount !== null && photo.likesCount > 0) ||
+    (photo.commentsCount !== null && photo.commentsCount > 0) ||
+    (photo.sharesCount !== null && photo.sharesCount > 0) ||
+    (photo.viewsCount !== null && photo.viewsCount > 0)
+  )
+})
+const selectedDate = computed(() => {
+  if (!selectedPhoto.value?.dateIso) return ''
+  const date = new Date(`${selectedPhoto.value.dateIso.slice(0, 10)}T12:00:00`)
+  return new Intl.DateTimeFormat('en-US', { dateStyle: 'long' }).format(date)
+})
+
+let filterRevision = 0
+let activeRequest: AbortController | null = null
+
+watch(photoResponse, (response) => {
+  if (!response) return
+  visiblePhotos.value = response.photos
+  totalPhotos.value = response.total
+  currentPage.value = response.page
+  loadMoreError.value = false
+}, { immediate: true })
+
+const loadMore = async () => {
+  if (loadingMore.value || !hasMore.value || status.value === 'pending') return
+
+  const controller = new AbortController()
+  const revision = filterRevision
+  activeRequest = controller
+  loadingMore.value = true
+  try {
+    const response = await $fetch<SocialPhotoResponse>('/api/social/photos', {
+      query: {
+        source: sourceFilter.value,
+        from: fromDate.value || undefined,
+        to: toDate.value || undefined,
+        sort: sortOrder.value,
+        page: currentPage.value + 1,
+      },
+      signal: controller.signal,
+    })
+    if (revision !== filterRevision) return
+    visiblePhotos.value.push(...response.photos)
+    totalPhotos.value = response.total
+    currentPage.value = response.page
+    loadMoreError.value = false
+  } catch {
+    if (!controller.signal.aborted && revision === filterRevision) loadMoreError.value = true
+  } finally {
+    if (activeRequest === controller) {
+      activeRequest = null
+      loadingMore.value = false
+    }
   }
-  window.addEventListener('keydown', handleKeydown)
-})
-onBeforeUnmount(() => {
-  photoObserver?.disconnect()
-  window.removeEventListener('keydown', handleKeydown)
-})
+}
+
+const clearFilters = () => {
+  sourceFilter.value = 'all'
+  fromDate.value = ''
+  toDate.value = ''
+  sortOrder.value = 'newest'
+}
+
+const step = (direction: number) => {
+  if (selectedIndex.value === null || visiblePhotos.value.length < 2) return
+  selectedIndex.value = (selectedIndex.value + direction + visiblePhotos.value.length) % visiblePhotos.value.length
+}
+
+const handleKeydown = (event: KeyboardEvent) => {
+  if (selectedIndex.value === null) return
+  if (event.key === 'Escape') selectedIndex.value = null
+  if (event.key === 'ArrowLeft') step(-1)
+  if (event.key === 'ArrowRight') step(1)
+}
+
+watch([sourceFilter, fromDate, toDate, sortOrder], () => {
+  filterRevision += 1
+  activeRequest?.abort()
+  activeRequest = null
+  loadingMore.value = false
+  loadMoreError.value = false
+  visiblePhotos.value = []
+  totalPhotos.value = 0
+  currentPage.value = 1
+  selectedIndex.value = null
+}, { flush: 'sync' })
+
+onMounted(() => window.addEventListener('keydown', handleKeydown))
+onBeforeUnmount(() => window.removeEventListener('keydown', handleKeydown))
 </script>

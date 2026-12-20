@@ -1,14 +1,10 @@
 <template>
   <main>
-    <section class="bg-sand py-14 sm:py-16">
-      <div class="wrap">
-        <p class="eyebrow">From Facebook & Instagram</p>
-        <h1 class="h-display mt-2 text-5xl">Social posts</h1>
-        <p class="mt-5 max-w-2xl text-lg leading-relaxed text-ink/70">
-          A collection of moments, photos, and words from Scott&rsquo;s accounts. Facebook posts by others on his timeline are labeled separately.
-        </p>
-      </div>
-    </section>
+    <PageIntro
+      eyebrow="From Facebook & Instagram"
+      title="Social posts"
+      description="A collection of moments, photos, and words from Scott&rsquo;s accounts. Facebook posts by others on his timeline are labeled separately."
+    />
 
     <section class="wrap py-10" aria-label="Social post filters">
       <div class="grid gap-4 rounded-2xl border border-ink/10 bg-white p-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -42,7 +38,7 @@
 
       <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
         <p class="text-sm text-ink/65" aria-live="polite">
-          Showing {{ firstVisiblePost }}–{{ lastVisiblePost }} of {{ totalPosts }} posts
+          Showing {{ visiblePosts.length }} of {{ totalPosts }} posts
         </p>
         <button
           v-if="sourceFilter !== 'scott' || fromDate || toDate || sortOrder !== 'newest'"
@@ -53,7 +49,8 @@
 
       <p v-if="status === 'pending'" class="mt-8 text-center text-sm text-ink/60">Loading social posts&hellip;</p>
       <p v-else-if="error" class="mt-8 rounded-xl border border-red-300 bg-white p-5 text-sm text-red-800">
-        The social archive could not be loaded. Please try again.
+        The social archive could not be loaded.
+        <button class="ml-2 font-semibold underline" @click="refresh()">Try again</button>
       </p>
       <div v-else-if="visiblePosts.length" class="mx-auto mt-5 grid max-w-3xl gap-5">
         <SocialPostCard v-for="post in visiblePosts" :key="post.id" :post="post" />
@@ -63,15 +60,12 @@
         <p class="mt-2 text-sm text-ink/65">Try a different account or date range.</p>
       </div>
 
-      <div v-if="totalPosts && !error" class="mt-8 flex items-center justify-center gap-5">
-        <button class="btn-ghost" :disabled="currentPage === 1 || status === 'pending'" @click="currentPage--">
-          Previous
-        </button>
-        <span class="text-sm text-ink/65">Page {{ currentPage }} of {{ pageCount }}</span>
-        <button class="btn-ghost" :disabled="currentPage >= pageCount || status === 'pending'" @click="currentPage++">
-          Next
-        </button>
-      </div>
+      <p v-if="loadingMore" role="status" class="mt-8 text-center text-sm text-ink/60">Loading more posts&hellip;</p>
+      <p v-if="loadMoreError" role="alert" class="mt-8 text-center text-sm text-red-800">
+        More posts could not be loaded.
+        <button class="ml-2 font-semibold underline" @click="loadMore">Try again</button>
+      </p>
+      <InfiniteScrollSentinel v-if="hasMore && !loadMoreError && !error" @visible="loadMore" />
     </section>
   </main>
 </template>
@@ -102,19 +96,62 @@ const query = computed(() => ({
   from: fromDate.value || undefined,
   to: toDate.value || undefined,
   sort: sortOrder.value,
-  page: currentPage.value,
+  page: 1,
 }))
 
-const { data: feedResponse, status, error } = await useFetch<SocialFeedResponse>('/api/social/posts', {
+const { data: feedResponse, status, error, refresh } = await useFetch<SocialFeedResponse>('/api/social/posts', {
   query,
   default: () => ({ posts: [], total: 0, page: 1, pageSize }),
 })
 
-const visiblePosts = computed(() => feedResponse.value?.posts ?? [])
-const totalPosts = computed(() => feedResponse.value?.total ?? 0)
-const pageCount = computed(() => Math.max(1, Math.ceil(totalPosts.value / pageSize)))
-const firstVisiblePost = computed(() => totalPosts.value ? (currentPage.value - 1) * pageSize + 1 : 0)
-const lastVisiblePost = computed(() => Math.min(currentPage.value * pageSize, totalPosts.value))
+const visiblePosts = ref<SocialPost[]>([])
+const totalPosts = ref(0)
+const loadingMore = ref(false)
+const loadMoreError = ref(false)
+const hasMore = computed(() => visiblePosts.value.length < totalPosts.value)
+let filterRevision = 0
+let activeRequest: AbortController | null = null
+
+watch(feedResponse, (response) => {
+  if (!response) return
+  visiblePosts.value = response.posts
+  totalPosts.value = response.total
+  currentPage.value = response.page
+  loadMoreError.value = false
+}, { immediate: true })
+
+const loadMore = async () => {
+  if (loadingMore.value || !hasMore.value || status.value === 'pending') return
+
+  const controller = new AbortController()
+  const revision = filterRevision
+  activeRequest = controller
+  loadingMore.value = true
+  try {
+    const response = await $fetch<SocialFeedResponse>('/api/social/posts', {
+      query: {
+        source: sourceFilter.value,
+        from: fromDate.value || undefined,
+        to: toDate.value || undefined,
+        sort: sortOrder.value,
+        page: currentPage.value + 1,
+      },
+      signal: controller.signal,
+    })
+    if (revision !== filterRevision) return
+    visiblePosts.value.push(...response.posts)
+    totalPosts.value = response.total
+    currentPage.value = response.page
+    loadMoreError.value = false
+  } catch {
+    if (!controller.signal.aborted && revision === filterRevision) loadMoreError.value = true
+  } finally {
+    if (activeRequest === controller) {
+      activeRequest = null
+      loadingMore.value = false
+    }
+  }
+}
 
 const clearFilters = () => {
   sourceFilter.value = 'scott'
@@ -124,6 +161,13 @@ const clearFilters = () => {
 }
 
 watch([sourceFilter, fromDate, toDate, sortOrder], () => {
+  filterRevision += 1
+  activeRequest?.abort()
+  activeRequest = null
+  loadingMore.value = false
+  loadMoreError.value = false
+  visiblePosts.value = []
+  totalPosts.value = 0
   currentPage.value = 1
 }, { flush: 'sync' })
 </script>

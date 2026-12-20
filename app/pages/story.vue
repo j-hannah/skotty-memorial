@@ -1,14 +1,10 @@
 <template>
   <main>
-    <section class="bg-sand py-16">
-      <div class="wrap">
-        <p class="eyebrow">His story</p>
-        <h1 class="h-display mt-2 text-5xl">A life full of laughter and purpose</h1>
-        <nav class="mt-8 flex flex-wrap gap-2 text-sm">
-          <a v-for="s in sections" :key="s.id" :href="'#' + s.id" class="rounded-full border border-dusk/20 bg-white px-4 py-2 font-medium hover:bg-dusk hover:text-white">{{ s.label }}</a>
-        </nav>
-      </div>
-    </section>
+    <PageIntro eyebrow="His story" title="A life full of laughter and purpose">
+      <nav aria-label="Story sections" class="flex flex-wrap gap-2 text-sm">
+        <a v-for="s in sections" :key="s.id" :href="'#' + s.id" class="rounded-full border border-dusk/20 bg-white px-4 py-2 font-medium hover:bg-dusk hover:text-white">{{ s.label }}</a>
+      </nav>
+    </PageIntro>
     <div class="wrap max-w-3xl space-y-20 py-16">
       <section id="early" class="scroll-mt-24">
         <h2 class="h-display text-3xl">Growing up</h2>
@@ -62,6 +58,10 @@
 <script setup lang="ts">
 import news from '~/data/news.json'
 import site from '~/data/site.json'
+useSeoMeta({
+  title: 'His Story | Scott P. Hannah',
+  description: 'Learn about Scott Hannah, his life, family, work, and cancer journey.',
+})
 const press = news.filter(n => n.source !== 'IMDb')
 const sections = [
   { id: 'early', label: 'Growing up' }, { id: 'no-bull', label: 'NO BULL' }, { id: 'creative', label: 'Creative' },

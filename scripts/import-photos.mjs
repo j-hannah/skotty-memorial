@@ -73,7 +73,7 @@ if (heic.length) console.warn(`Skipping ${heic.length} HEIC/HEIF photos. Export 
 
 // ---------- Photos ----------
 if (doPhotos) {
-  const out = 'public/photos'
+  const out = 'archived/photos'
   await mkdir(join(out, 'thumb'), { recursive: true })
   await mkdir(join(out, 'full'), { recursive: true })
   const files = all.filter(f => photoExts.has(extname(f).toLowerCase()))
@@ -98,8 +98,8 @@ if (doPhotos) {
       await img.clone().resize({ width: 1800, withoutEnlargement: true }).webp({ quality: 82 }).toFile(join(out, 'full', name))
       manifest.push({
         file: name,
-        thumb: `/photos/thumb/${name}`,
-        full: `/photos/full/${name}`,
+        thumb: `/archived/photos/thumb/${name}`,
+        full: `/archived/photos/full/${name}`,
         width: thumbnail.width,
         height: thumbnail.height,
         date,

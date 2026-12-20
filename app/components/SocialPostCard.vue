@@ -49,13 +49,13 @@
     </p>
 
     <footer
-      v-if="post.likeCount !== null || post.commentCount !== null || post.shareCount !== null || post.viewsCount !== null"
+      v-if="(post.likeCount !== null && post.likeCount > 0) || (post.commentCount !== null && post.commentCount > 0) || (post.shareCount !== null && post.shareCount > 0) || (post.viewsCount !== null && post.viewsCount > 0)"
       class="flex flex-wrap gap-x-5 gap-y-1 border-t border-ink/10 px-5 py-3 text-xs text-ink/60"
     >
-      <span v-if="post.likeCount !== null">{{ post.likeCount.toLocaleString() }} {{ post.source === 'facebook' ? 'reactions' : 'likes' }}</span>
-      <span v-if="post.commentCount !== null">{{ post.commentCount.toLocaleString() }} comments</span>
-      <span v-if="post.shareCount !== null">{{ post.shareCount.toLocaleString() }} shares</span>
-      <span v-if="post.viewsCount !== null">{{ post.viewsCount.toLocaleString() }} views</span>
+      <span v-if="post.likeCount !== null && post.likeCount > 0">{{ post.likeCount.toLocaleString() }} {{ post.source === 'facebook' ? 'reactions' : 'likes' }}</span>
+      <span v-if="post.commentCount !== null && post.commentCount > 0">{{ post.commentCount.toLocaleString() }} comments</span>
+      <span v-if="post.shareCount !== null && post.shareCount > 0">{{ post.shareCount.toLocaleString() }} shares</span>
+      <span v-if="post.viewsCount !== null && post.viewsCount > 0">{{ post.viewsCount.toLocaleString() }} views</span>
     </footer>
   </article>
 </template>

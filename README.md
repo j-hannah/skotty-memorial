@@ -59,5 +59,6 @@ Home, His Story (chapters: growing up, NO BULL, creative, cancer journey, family
 ## Nuxt 4 notes
 - Source lives in `app/` (pages, components, assets, data). `public/` and `scripts/` stay at the root. `~` points to `app/`.
 - Tailwind CSS 4 is configured in `app/assets/css/main.css` (`@theme`) and loaded via `@tailwindcss/vite`; there is no tailwind.config file.
-- The photo script now writes `app/data/photos.json`.
+- The Photos page shows the collected Facebook and Instagram photo archives. Personal iCloud photos imported by `npm run photos` are kept under `archived/photos` and are not deployed.
+- The photo import script writes its metadata to `app/data/photos.json`; generated archive image paths are under `/archived/photos`.
 - To bump everything to the very latest releases: `npx npm-check-updates -u && npm install` (or `npx nuxt upgrade`).

@@ -1,14 +1,10 @@
 <template>
   <main>
-    <section class="bg-sand py-16">
-      <div class="wrap">
-        <p class="eyebrow">Give back</p>
-        <h1 class="h-display mt-2 text-5xl">Carry Scott&rsquo;s kindness forward</h1>
-        <p class="mt-6 max-w-3xl text-lg leading-relaxed text-ink/75">
-          Scott spoke up against bullying and knew firsthand how support can help families facing cancer. Consider giving to one of these causes in his memory.
-        </p>
-      </div>
-    </section>
+    <PageIntro
+      eyebrow="Give back"
+      title="Carry Scott&rsquo;s kindness forward"
+      description="Scott spoke up against bullying and knew firsthand how support can help families facing cancer. Consider giving to one of these causes in his memory."
+    />
     <section class="wrap py-14">
       <h2 class="h-display text-3xl">Ways to make a difference</h2>
       <div class="mt-7 grid gap-5 md:grid-cols-2">
@@ -38,4 +34,8 @@
 </template>
 <script setup lang="ts">
 import site from '~/data/site.json'
+useSeoMeta({
+  title: 'Give Back | Scott P. Hannah',
+  description: 'Honor Scott Hannah by supporting causes close to his heart.',
+})
 </script>

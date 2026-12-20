@@ -3,6 +3,7 @@
     <SiteHeader />
     <NuxtPage :transition="{ name: 'fade', mode: 'out-in' }" />
     <SiteFooter />
+    <BackToTopButton />
   </div>
 </template>
 <style>
