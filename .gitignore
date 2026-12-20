@@ -3,6 +3,7 @@ node_modules
 .output
 dist
 .data
+/.wrangler/
 public/photos
 public/videos
 review
