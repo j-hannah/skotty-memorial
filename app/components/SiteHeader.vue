@@ -1,9 +1,9 @@
 <template>
-  <header :class="['sticky top-0 z-40 transition', scrolled || open ? 'bg-paper/90 text-ink shadow-sm backdrop-blur' : route.path === '/' ? 'bg-transparent text-white' : 'bg-transparent text-ink']">
+  <header :class="['sticky top-0 z-40 transition', scrolled || open ? 'bg-paper/90 text-ink shadow-sm backdrop-blur' : route.path === '/' ? 'bg-paper text-ink' : 'bg-transparent text-ink']">
     <div class="wrap flex items-center justify-between py-4">
-      <NuxtLink to="/" class="h-display text-xl">Scotty <span :class="scrolled || route.path !== '/' ? 'text-ember' : 'text-white/70'">&middot;</span> Hannah</NuxtLink>
+      <NuxtLink to="/" class="h-display text-xl">Scotty <span class="text-ember">&middot;</span> Hannah</NuxtLink>
       <nav aria-label="Primary navigation" class="hidden items-center gap-7 text-sm font-medium md:flex">
-        <NuxtLink v-for="l in links" :key="l.to" :to="l.to" :class="['transition', route.path === '/' && !scrolled ? 'hover:text-white/70' : 'hover:text-ember']" active-class="text-ember">{{ l.label }}</NuxtLink>
+        <NuxtLink v-for="l in links" :key="l.to" :to="l.to" class="transition hover:text-ember" active-class="text-ember">{{ l.label }}</NuxtLink>
       </nav>
       <button type="button" class="md:hidden" :aria-label="open ? 'Close navigation' : 'Open navigation'" aria-controls="mobile-nav" :aria-expanded="open" @click="open = !open"><span class="text-2xl">{{ open ? '\u00d7' : '\u2630' }}</span></button>
     </div>
