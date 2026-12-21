@@ -8,3 +8,6 @@ public/photos
 public/videos
 review
 /archived/photos
+/archived/videos
+.env
+.env*

@@ -3,6 +3,13 @@
   "name": "skotty-memorial",
   "main": ".output/server/index.mjs",
   "compatibility_date": "2026-12-16",
+  "send_email": [
+    {
+      "name": "SCOTT_MEMORY",
+      "destination_address": "josephthannah@gmail.com",
+      "allowed_sender_addresses": ["memory@scottphannah.com"]
+    }
+  ],
   "assets": {
     "directory": ".output/public"
   },

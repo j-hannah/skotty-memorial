@@ -28,6 +28,13 @@ Authenticate Wrangler with `npx wrangler login`, then run:
 npm run deploy
 ```
 
+To enable memory submissions, configure the Worker with these environment variables (and in your local environment when testing):
+
+- `CLOUDFLARE_EMAIL_FROM`
+- `CLOUDFLARE_EMAIL_TO`
+
+The `SCOTT_MEMORY` send binding is declared in `wrangler.jsonc`. Set the sender and destination variables in the Worker environment to verified addresses on your Cloudflare account. Submissions are emailed for manual review; they are not published automatically.
+
 The deploy script builds the app, includes referenced MP4s from `public/videos` and the old site's video folder, removes generated static assets larger than 25 MiB, and deploys with Wrangler. Oversized videos are also hidden from the deployed video lists.
 
 ## Analytics
@@ -37,6 +44,7 @@ The Google tag detected by Analytics (`GTM-WS3F5WKT`) is loaded globally through
 The script searches `public/videos` and, by default, the sibling `..\skotty-memorial\public\videos` folder for the old site's TikTok videos. Set `LEGACY_VIDEO_DIR` if that folder is elsewhere.
 
 Video removals are tracked in `app/data/media-exclude.json`. TikTok file paths are preselected by `npm run review` when reviewing `public/videos`; excluded video IDs also stay hidden from the site and are preserved when the review is saved.
+The three family videos larger than Cloudflare's 25 MiB asset limit are stored under `archived/videos/family` and excluded from deployment.
 
 ## What came from the old site
 - Obituary, tagline, timeline events, scholarship and giving page, cancer journey page with Scott's own words and Vimeo video.
@@ -55,6 +63,8 @@ Home, His Story (chapters: growing up, NO BULL, creative, cancer journey, family
 - College graduation (May 26, 2017) confirmed; add the school name if you want it shown.
 - The scholarship page says "found murdered" (the family's own words). Edit `pages/scholarship.vue` if you want softer wording.
 - `data/memories.json` quotes are unapproved by default; get each person's okay.
+- Submission emails include an ISO UTC `submittedAt` timestamp. Copy it into an approved memory entry to display its submission time and sort approved memories newest first.
+- Memory submissions use a WYSIWYG editor with bold, italic, underline, headings, lists, block quotes, dividers, and links. Images, tables, and raw HTML are not supported.
 - YouTube `postingDate` values from the old data look off for some videos; dates are only shown for TikToks.
 
 - Set `shareMemoryUrl` in `data/site.json` to a real email or form link.

@@ -19,6 +19,11 @@
   },
   "dependencies": {
     "@nuxt/scripts": "^1.4.1",
+    "@tiptap/markdown": "^3.35.3",
+    "@tiptap/pm": "^3.35.3",
+    "@tiptap/starter-kit": "^3.35.3",
+    "@tiptap/vue-3": "^3.35.3",
+    "markdown-it": "^15.1.1",
     "nuxt": "^4.7.0",
     "vue": "^3.5.0",
     "vue-router": "^4.5.0"
@@ -26,12 +31,12 @@
   "devDependencies": {
     "@tailwindcss/typography": "^0.5.16",
     "@tailwindcss/vite": "^4.1.0",
+    "exifr": "^7.1.3",
+    "ffmpeg-static": "^5.2.0",
+    "sharp": "^0.34.0",
     "tailwindcss": "^4.1.0",
     "typescript": "^5.9.0",
     "vue-tsc": "^3.0.0",
-    "exifr": "^7.1.3",
-    "sharp": "^0.34.0",
-    "ffmpeg-static": "^5.2.0",
     "wrangler": "^4.173.1"
   }
 }
