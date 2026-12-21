@@ -1,4 +1,9 @@
 <script setup lang="ts">
+useScriptGoogleTagManager({
+  id: 'GTM-WS3F5WKT',
+  trigger: 'onNuxtReady',
+})
+
 const siteUrl = 'https://www.scottphannah.com'
 const route = useRoute()
 const canonicalUrl = computed(() => new URL(route.path, siteUrl).href)

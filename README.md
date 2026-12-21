@@ -30,6 +30,10 @@ npm run deploy
 
 The deploy script builds the app, includes referenced MP4s from `public/videos` and the old site's video folder, removes generated static assets larger than 25 MiB, and deploys with Wrangler. Oversized videos are also hidden from the deployed video lists.
 
+## Analytics
+
+The Google tag detected by Analytics (`GTM-WS3F5WKT`) is loaded globally through the `@nuxt/scripts` Google Tag Manager provider. Configure its Analytics destination in Google's tag settings; enable history-based page changes for client-side navigation.
+
 The script searches `public/videos` and, by default, the sibling `..\skotty-memorial\public\videos` folder for the old site's TikTok videos. Set `LEGACY_VIDEO_DIR` if that folder is elsewhere.
 
 Video removals are tracked in `app/data/media-exclude.json`. TikTok file paths are preselected by `npm run review` when reviewing `public/videos`; excluded video IDs also stay hidden from the site and are preserved when the review is saved.

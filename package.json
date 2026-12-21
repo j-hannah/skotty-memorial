@@ -18,6 +18,7 @@
     "review": "node scripts/review-media.mjs"
   },
   "dependencies": {
+    "@nuxt/scripts": "^1.4.1",
     "nuxt": "^4.7.0",
     "vue": "^3.5.0",
     "vue-router": "^4.5.0"

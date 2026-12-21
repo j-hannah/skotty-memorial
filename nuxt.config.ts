@@ -10,6 +10,7 @@ const excludedVideoPaths = mediaExclusions.exclude
 
 export default defineNuxtConfig({
   compatibilityDate: '2026-12-16',
+  modules: ['@nuxt/scripts'],
   nitro: {
     preset: 'cloudflare_module',
   },
