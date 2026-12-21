@@ -47,7 +47,7 @@ export default defineNuxtConfig({
     htmlAttrs: { lang: 'en' },
     title: 'Scott P. Hannah | 1994 - 2022',
     meta: [
-      { name: 'description', content: 'Loving son, brother, grandson, uncle and friend. A tribute to the life of Scott Patrick Hannah.' },
+      { name: 'description', content: 'Loving son, brother, grandson, nephew, uncle and friend. A tribute to the life of Scott Patrick Hannah.' },
       { property: 'og:title', content: 'Scott P. Hannah | Forever in Our Hearts' },
       { property: 'og:type', content: 'website' }
     ],

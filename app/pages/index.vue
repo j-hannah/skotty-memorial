@@ -111,12 +111,12 @@ import videos from '~/data/videos.json'
 import type { SocialPost } from '~/utils/socialPosts'
 const obit = obituary.text.split('\n\n').slice(0, 3)
 const homePhotos = [
-  '/photos/favs/CE9825CC-58B3-44F2-9763-87F78E30E193.jpg',
-  '/photos/favs/DSC02840 (2).jpeg',
-  '/photos/favs/DSC08746 (1).jpeg',
-  '/photos/favs/IMG_2763.JPG',
-  '/photos/favs/IMG_5483 (2).jpeg',
-  '/photos/favs/IMG_5623 (1).jpeg'
+  '/photos/favs/scott-hannah-1.jpg',
+  '/photos/favs/scott-hannah-2.jpeg',
+  '/photos/favs/scott-hannah-3.jpeg',
+  '/photos/favs/scott-hannah-4.JPG',
+  '/photos/favs/scott-hannah-5.jpeg',
+  '/photos/favs/scott-hannah-6.jpeg'
 ]
 const currentPhoto = ref(0)
 const idx = ref<number | null>(null)
