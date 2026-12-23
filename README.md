@@ -32,8 +32,15 @@ To enable memory submissions, configure the Worker with these environment variab
 
 - `CLOUDFLARE_EMAIL_FROM`
 - `CLOUDFLARE_EMAIL_TO`
+- `NUXT_PUBLIC_TURNSTILE_SITE_KEY`
+- `TURNSTILE_SECRET`
+- `TURNSTILE_HOSTNAMES`
 
 The `SCOTT_MEMORY` send binding is declared in `wrangler.jsonc`. Set the sender and destination variables in the Worker environment to verified addresses on your Cloudflare account. Submissions are emailed for manual review; they are not published automatically.
+
+Use the existing Turnstile widget site key in `NUXT_PUBLIC_TURNSTILE_SITE_KEY` for local builds and in the build environment for deployments. Set `TURNSTILE_SECRET` safely on the Worker.
+
+Use your approved canonical Wrangler executable to set `TURNSTILE_SECRET` on the `skotty-memorial` Worker binding. Set `TURNSTILE_HOSTNAMES` to the deployment-specific frontend hostnames.
 
 The deploy script builds the app, includes referenced MP4s from `public/videos` and the old site's video folder, removes generated static assets larger than 25 MiB, and deploys with Wrangler. Oversized videos are also hidden from the deployed video lists.
 
@@ -64,7 +71,7 @@ Home, His Story (chapters: growing up, NO BULL, creative, cancer journey, family
 - The scholarship page says "found murdered" (the family's own words). Edit `pages/scholarship.vue` if you want softer wording.
 - `data/memories.json` quotes are unapproved by default; get each person's okay.
 - Submission emails include an ISO UTC `submittedAt` timestamp. Copy it into an approved memory entry to display its submission time and sort approved memories newest first.
-- Memory submissions use a WYSIWYG editor with bold, italic, underline, headings, lists, block quotes, dividers, and links. Images, tables, and raw HTML are not supported.
+- Memory submissions use a WYSIWYG editor with bold, italic, underline, headings, lists, block quotes, and dividers. Existing links are preserved, but there is no link-insertion control. Images, tables, and raw HTML are not supported.
 - YouTube `postingDate` values from the old data look off for some videos; dates are only shown for TikToks.
 
 - Set `shareMemoryUrl` in `data/site.json` to a real email or form link.

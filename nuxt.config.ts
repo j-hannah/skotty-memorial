@@ -16,6 +16,7 @@ export default defineNuxtConfig({
   },
   runtimeConfig: {
     public: {
+      turnstileSiteKey: buildEnv.NUXT_PUBLIC_TURNSTILE_SITE_KEY ?? '',
       omittedVideoPaths: [
         ...excludedVideoPaths,
         ...(buildEnv.NUXT_PUBLIC_OMITTED_VIDEO_PATHS?.split(',').filter(Boolean) ?? []),

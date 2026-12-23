@@ -43,8 +43,14 @@
           <label for="memory-text" class="mb-2 block text-sm font-semibold text-ink">Your memory</label>
           <LazyMemoryEditor v-model="memory" />
           <p class="mt-2 text-right text-sm text-ink/60">{{ memory.length }} / 5000 characters</p>
+          <div v-if="turnstileSiteKey" class="mt-4">
+            <div id="memory-turnstile" ref="turnstileContainer"></div>
+          </div>
+          <p v-else class="mt-3 text-sm text-red-800" role="alert">
+            Memory verification is not configured. Please try again later.
+          </p>
           <p v-if="errorMessage" class="mt-3 text-sm text-red-800" role="alert">{{ errorMessage }}</p>
-          <button class="btn mt-5" type="submit" :disabled="isSubmitting || !memory.trim() || memory.length > 5000">
+          <button class="btn mt-5" type="submit" :disabled="isSubmitting || !memory.trim() || memory.length > 5000 || !turnstileSiteKey || !turnstileToken">
             <Transition name="memory-button" mode="out-in">
               <span :key="isSubmitting ? 'sending' : 'send'">
                 {{ isSubmitting ? 'Sending...' : 'Send memory' }}
@@ -115,6 +121,76 @@ const isSubmitting = ref(false)
 const name = ref('')
 const memory = ref('')
 const errorMessage = ref('')
+const turnstileContainer = ref<HTMLElement | null>(null)
+const turnstileToken = ref('')
+const turnstileWidgetId = ref<string | undefined>(undefined)
+const renderedTurnstileContainer = ref<HTMLElement | null>(null)
+const runtimeConfig = useRuntimeConfig()
+const turnstileSiteKey = runtimeConfig.public.turnstileSiteKey as string
+
+declare global {
+  interface Window {
+    turnstile?: {
+      render(container: HTMLElement | string, options: {
+        sitekey: string
+        action?: string
+        appearance?: 'always' | 'execute' | 'interaction-only'
+        size?: 'invisible' | 'normal' | 'flexible'
+        callback: (token: string) => void
+        'expired-callback': () => void
+        'error-callback': () => void
+      }): string
+      reset(widgetId?: string): void
+    }
+  }
+}
+
+useHead({
+  script: turnstileSiteKey
+    ? [{ src: 'https://challenges.cloudflare.com/turnstile/v0/api.js', async: true, defer: true, onload: () => {
+        if (showForm.value) renderTurnstile()
+      } }]
+    : [],
+})
+
+watch(showForm, async (isOpen) => {
+  if (!isOpen) {
+    turnstileToken.value = ''
+    renderedTurnstileContainer.value = null
+    if (turnstileWidgetId.value && window.turnstile) {
+      window.turnstile.reset(turnstileWidgetId.value)
+    }
+    return
+  }
+  if (!turnstileSiteKey) return
+  await nextTick()
+  renderTurnstile()
+})
+
+function renderTurnstile() {
+  if (!turnstileContainer.value || !window.turnstile) return
+  if (renderedTurnstileContainer.value === turnstileContainer.value) return
+  turnstileToken.value = ''
+  turnstileWidgetId.value = window.turnstile.render(turnstileContainer.value, {
+    sitekey: turnstileSiteKey,
+    action: 'memory_submit',
+    appearance: 'interaction-only',
+    callback: (token) => {
+      turnstileToken.value = token
+    },
+    'expired-callback': () => {
+      turnstileToken.value = ''
+    },
+    'error-callback': () => {
+      turnstileToken.value = ''
+    },
+  })
+  renderedTurnstileContainer.value = turnstileContainer.value
+}
+
+onMounted(() => {
+  if (showForm.value) renderTurnstile()
+})
 
 function toggleForm() {
   if (submitted.value) {
@@ -124,6 +200,7 @@ function toggleForm() {
   }
   showForm.value = !showForm.value
   errorMessage.value = ''
+  turnstileToken.value = ''
 }
 
 async function submitMemory() {
@@ -136,6 +213,10 @@ async function submitMemory() {
     errorMessage.value = 'Please keep your memory to 5,000 characters or fewer.'
     return
   }
+  if (!turnstileSiteKey || !turnstileToken.value) {
+    errorMessage.value = 'Please complete memory verification before sending.'
+    return
+  }
 
   isSubmitting.value = true
   errorMessage.value = ''
@@ -143,7 +224,7 @@ async function submitMemory() {
   try {
     await $fetch('/api/memories', {
       method: 'POST',
-      body: { name: name.value, memory: memory.value },
+      body: { name: name.value, memory: memory.value, turnstileToken: turnstileToken.value },
     })
     submitted.value = true
     showForm.value = false
@@ -151,6 +232,10 @@ async function submitMemory() {
     memory.value = ''
   } catch {
     errorMessage.value = 'We could not send your memory right now. Please try again in a little while.'
+    turnstileToken.value = ''
+    if (turnstileWidgetId.value && window.turnstile) {
+      window.turnstile.reset(turnstileWidgetId.value)
+    }
   } finally {
     isSubmitting.value = false
   }

@@ -10,6 +10,9 @@
       "allowed_sender_addresses": ["memory@scottphannah.com"]
     }
   ],
+  "vars": {
+    "TURNSTILE_HOSTNAMES": "www.scottphannah.com,scottphannah.com"
+  },
   "assets": {
     "directory": ".output/public"
   },

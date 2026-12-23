@@ -1,6 +1,7 @@
 <template>
-  <div class="overflow-hidden rounded-xl border border-ink/20 bg-white transition focus-within:border-ember focus-within:ring-2 focus-within:ring-ember/20">
-    <div class="flex flex-wrap items-center gap-1 border-b border-ink/15 bg-sand/40 px-2 py-2" role="toolbar" aria-label="Memory formatting">
+  <div class="flex flex-col overflow-hidden rounded-xl border border-ink/20 bg-white transition focus-within:border-ember focus-within:ring-2 focus-within:ring-ember/20">
+    <EditorContent :editor="editor" />
+    <div class="order-first flex flex-wrap items-center gap-1 border-b border-ink/15 bg-sand/40 px-2 py-2" role="toolbar" aria-label="Memory formatting">
       <div class="flex items-center gap-1" role="group" aria-label="Text style">
         <button
           :class="[toolbarButtonClass, { 'bg-dusk/10 text-dusk': editor?.isActive('bold') }]"
@@ -107,19 +108,6 @@
             <path d="M3 10h14" />
           </svg>
         </button>
-        <button
-          :class="[toolbarButtonClass, { 'bg-dusk/10 text-dusk': editor?.isActive('link') }]"
-          type="button"
-          title="Insert link"
-          aria-label="Insert link"
-          :aria-pressed="editor?.isActive('link') ?? false"
-          :disabled="!editor"
-          @click="openLinkForm"
-        >
-          <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" class="size-5">
-            <path d="M8 12l4-4M7 14H5a3 3 0 010-6h3M13 6h2a3 3 0 010 6h-3" />
-          </svg>
-        </button>
       </div>
 
       <span class="mx-1 h-6 border-l border-ink/15" role="separator" aria-orientation="vertical"></span>
@@ -151,27 +139,6 @@
         </button>
       </div>
     </div>
-
-    <form v-if="showLinkForm" class="flex flex-wrap items-end gap-2 border-b border-ink/15 bg-sand/25 p-3" @submit.prevent="applyLink">
-      <label class="min-w-48 flex-1 text-sm font-medium text-ink" for="memory-link-url">
-        Link address
-        <input
-          id="memory-link-url"
-          v-model="linkUrl"
-          class="mt-1 w-full rounded-lg border border-ink/20 px-3 py-2 font-normal"
-          type="text"
-          inputmode="url"
-          autocomplete="url"
-          placeholder="https://example.com"
-        >
-      </label>
-      <button class="btn-ghost" type="submit">Apply link</button>
-      <button v-if="editor?.isActive('link')" class="btn-ghost" type="button" @click="removeLink">Remove link</button>
-      <button class="btn-ghost" type="button" @click="showLinkForm = false">Cancel</button>
-      <p v-if="linkError" class="basis-full text-sm text-red-800" role="alert">{{ linkError }}</p>
-    </form>
-
-    <EditorContent :editor="editor" />
   </div>
 </template>
 
@@ -179,7 +146,7 @@
 import { Markdown } from '@tiptap/markdown'
 import StarterKit from '@tiptap/starter-kit'
 import { EditorContent, useEditor } from '@tiptap/vue-3'
-import { computed, ref, watch } from 'vue'
+import { computed, watch } from 'vue'
 
 const props = defineProps<{
   modelValue: string
@@ -191,9 +158,6 @@ const emit = defineEmits<{
 
 const toolbarButtonClass = 'grid size-9 place-items-center rounded-lg text-sm text-ink/70 transition hover:bg-sand hover:text-dusk focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember disabled:opacity-40'
 const allowedLinkProtocols = new Set(['http:', 'https:', 'mailto:', 'tel:'])
-const showLinkForm = ref(false)
-const linkUrl = ref('')
-const linkError = ref('')
 
 const editor = useEditor({
   content: props.modelValue,
@@ -258,50 +222,6 @@ function setBlockStyle(event: Event) {
   else chain.setParagraph().run()
 }
 
-function openLinkForm() {
-  const currentEditor = editor.value
-  if (!currentEditor) return
-
-  linkUrl.value = currentEditor.getAttributes('link').href ?? ''
-  linkError.value = ''
-  showLinkForm.value = true
-}
-
-function applyLink() {
-  const currentEditor = editor.value
-  if (!currentEditor) return
-  if (currentEditor.state.selection.empty && !currentEditor.isActive('link')) {
-    linkError.value = 'Select some text in your memory before adding a link.'
-    return
-  }
-
-  const value = linkUrl.value.trim()
-  if (!value) {
-    linkError.value = 'Enter a web address or email link.'
-    return
-  }
-
-  const candidate = /^[a-z][a-z\d+.-]*:/i.test(value) ? value : `https://${value}`
-  let url: URL
-  try {
-    url = new URL(candidate)
-  } catch {
-    linkError.value = 'Enter a valid web address or email link.'
-    return
-  }
-  if (!allowedLinkProtocols.has(url.protocol)) {
-    linkError.value = 'Only web, email, and telephone links are supported.'
-    return
-  }
-
-  currentEditor.chain().focus().extendMarkRange('link').setLink({ href: url.href }).run()
-  showLinkForm.value = false
-}
-
-function removeLink() {
-  editor.value?.chain().focus().extendMarkRange('link').unsetLink().run()
-  showLinkForm.value = false
-}
 </script>
 
 <style scoped>

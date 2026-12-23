@@ -11,3 +11,4 @@ review
 /archived/videos
 .env
 .env*
+!.env.example
