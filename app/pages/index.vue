@@ -15,7 +15,7 @@
           </div>
         </div>
         <div class="md:col-span-2">
-          <div class="relative aspect-[4/5] w-full rotate-2 overflow-hidden rounded-3xl shadow-2xl ring-8 ring-white/10">
+          <div class="relative aspect-[4/5] w-full rotate-2 overflow-hidden rounded-3xl shadow-2xl ring-8 ring-white/10" @mouseenter="pauseSlideshow" @mouseleave="startSlideshow">
             <Transition name="home-photo">
               <img :key="homePhotos[currentPhoto]" :src="homePhotos[currentPhoto]" alt="Scott" class="absolute inset-0 h-full w-full object-cover" />
             </Transition>
@@ -117,7 +117,7 @@ const homePhotos = [
   '/photos/favs/scott-hannah-4.JPG',
   '/photos/favs/scott-hannah-5.jpeg',
   '/photos/favs/scott-hannah-6.jpeg'
-]
+] as const
 const currentPhoto = ref(0)
 const idx = ref<number | null>(null)
 const onThisDayPosts = ref<SocialPost[]>([])
@@ -140,17 +140,25 @@ const next = () => {
 }
 const preloadNextPhoto = () => {
   const image = new Image()
-  image.src = homePhotos[(currentPhoto.value + 1) % homePhotos.length]
+  image.src = homePhotos[(currentPhoto.value + 1) % homePhotos.length] ?? homePhotos[0]
 }
 let slideshowTimer: ReturnType<typeof setInterval> | undefined
+const pauseSlideshow = () => {
+  if (slideshowTimer) clearInterval(slideshowTimer)
+  slideshowTimer = undefined
+}
+const startSlideshow = () => {
+  if (slideshowTimer || homePhotos.length <= 1) return
+  slideshowTimer = setInterval(() => {
+    currentPhoto.value = (currentPhoto.value + 1) % homePhotos.length
+    preloadNextPhoto()
+  }, 8000)
+}
 onMounted(() => {
   void loadOnThisDayPosts()
   if (homePhotos.length > 1) {
     preloadNextPhoto()
-    slideshowTimer = setInterval(() => {
-      currentPhoto.value = (currentPhoto.value + 1) % homePhotos.length
-      preloadNextPhoto()
-    }, 8000)
+    startSlideshow()
   }
 })
 
@@ -170,9 +178,7 @@ const loadOnThisDayPosts = async () => {
   }
 }
 
-onBeforeUnmount(() => {
-  if (slideshowTimer) clearInterval(slideshowTimer)
-})
+onBeforeUnmount(pauseSlideshow)
 const chapters = [
   { to: '/story#no-bull', icon: '\u{1F4E3}', title: 'The NO BULL Guys', text: 'From a school video to national TV, standing up to bullying.', cta: 'Read' },
   { to: '/story#creative', icon: '\u{1F3B9}', title: 'Music & Creativity', text: 'Piano, songs, comedy, and always a camera in hand.', cta: 'Read' },

@@ -11,6 +11,8 @@
     }
   ],
   "vars": {
+    "CLOUDFLARE_EMAIL_FROM": "memory@scottphannah.com",
+    "CLOUDFLARE_EMAIL_TO": "josephthannah@gmail.com",
     "TURNSTILE_HOSTNAMES": "www.scottphannah.com,scottphannah.com"
   },
   "assets": {

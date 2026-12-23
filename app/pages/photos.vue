@@ -7,7 +7,7 @@
     />
     <div class="wrap py-10">
 
-    <section class="grid gap-4 rounded-2xl border border-ink/10 bg-white p-5 sm:grid-cols-2 lg:grid-cols-4" aria-label="Photo filters">
+    <section class="grid grid-cols-1 gap-4 rounded-2xl border border-ink/10 bg-white p-5 sm:grid-cols-2 lg:grid-cols-4" aria-label="Photo filters">
       <label class="text-sm font-medium text-ink/80">
         Source
         <select v-model="sourceFilter" class="mt-2 block w-full rounded-lg border border-ink/20 bg-paper px-3 py-2.5">
@@ -22,11 +22,11 @@
       </label>
       <label class="text-sm font-medium text-ink/80">
         From
-        <input v-model="fromDate" type="date" class="mt-2 block w-full rounded-lg border border-ink/20 bg-paper px-3 py-2.5" />
+        <input v-model="fromDate" type="date" class="mt-2 block w-full min-w-0 max-w-full rounded-lg border border-ink/20 bg-paper px-3 py-2.5" />
       </label>
       <label class="text-sm font-medium text-ink/80">
         To
-        <input v-model="toDate" type="date" class="mt-2 block w-full rounded-lg border border-ink/20 bg-paper px-3 py-2.5" />
+        <input v-model="toDate" type="date" class="mt-2 block w-full min-w-0 max-w-full rounded-lg border border-ink/20 bg-paper px-3 py-2.5" />
       </label>
       <label class="text-sm font-medium text-ink/80">
         Sort by date
@@ -73,14 +73,15 @@
     </p>
     <InfiniteScrollSentinel v-if="hasMore && !loadMoreError && !error" @visible="loadMore" />
 
-    <div
-      v-if="selectedPhoto"
-      class="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4"
-      role="dialog"
+    <dialog
+      ref="dialog"
+      class="fixed inset-0 m-0 h-dvh w-screen max-h-none max-w-none items-center justify-center border-0 bg-black/90 p-4 open:flex"
       aria-modal="true"
       aria-label="Photo viewer"
+      @cancel.prevent="selectedIndex = null"
       @click.self="selectedIndex = null"
     >
+      <template v-if="selectedPhoto">
       <button class="absolute left-3 text-5xl text-white/70 hover:text-white" aria-label="Previous photo" @click="step(-1)">&lsaquo;</button>
       <div class="max-h-full max-w-5xl overflow-y-auto rounded-xl bg-paper p-4 shadow-2xl sm:p-6">
         <img :src="selectedPhoto.image" :alt="selectedPhoto.alt || `Photo from ${selectedPhoto.sourceLabel}`" class="mx-auto max-h-[72vh] max-w-full rounded-lg object-contain" />
@@ -101,8 +102,9 @@
         </a>
       </div>
       <button class="absolute right-3 text-5xl text-white/70 hover:text-white" aria-label="Next photo" @click="step(1)">&rsaquo;</button>
-      <button class="absolute right-5 top-3 text-4xl text-white/80" aria-label="Close photo viewer" @click="selectedIndex = null">&times;</button>
-    </div>
+      <button autofocus class="absolute right-5 top-3 text-4xl text-white/80" aria-label="Close photo viewer" @click="selectedIndex = null">&times;</button>
+      </template>
+    </dialog>
     </div>
   </main>
 </template>
@@ -148,6 +150,8 @@ const loadingMore = ref(false)
 const loadMoreError = ref(false)
 const hasMore = computed(() => visiblePhotos.value.length < totalPhotos.value)
 const selectedPhoto = computed(() => selectedIndex.value === null ? null : visiblePhotos.value[selectedIndex.value] ?? null)
+const dialog = ref<HTMLDialogElement | null>(null)
+useModalDialog(computed(() => !!selectedPhoto.value), dialog)
 const selectedHasEngagement = computed(() => {
   const photo = selectedPhoto.value
   return !!photo && (
@@ -222,7 +226,10 @@ const step = (direction: number) => {
 
 const handleKeydown = (event: KeyboardEvent) => {
   if (selectedIndex.value === null) return
-  if (event.key === 'Escape') selectedIndex.value = null
+  if (event.key === 'Escape') {
+    event.preventDefault()
+    selectedIndex.value = null
+  }
   if (event.key === 'ArrowLeft') step(-1)
   if (event.key === 'ArrowRight') step(1)
 }

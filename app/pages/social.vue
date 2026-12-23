@@ -7,7 +7,7 @@
     />
 
     <section class="wrap py-10" aria-label="Social post filters">
-      <div class="grid gap-4 rounded-2xl border border-ink/10 bg-white p-5 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="grid grid-cols-1 gap-4 rounded-2xl border border-ink/10 bg-white p-5 sm:grid-cols-2 lg:grid-cols-4">
         <label class="text-sm font-medium text-ink/80">
           Account
           <select v-model="sourceFilter" class="mt-2 block w-full rounded-lg border border-ink/20 bg-paper px-3 py-2.5">
@@ -21,11 +21,11 @@
         </label>
         <label class="text-sm font-medium text-ink/80">
           From
-          <input v-model="fromDate" type="date" class="mt-2 block w-full rounded-lg border border-ink/20 bg-paper px-3 py-2.5" />
+          <input v-model="fromDate" type="date" class="mt-2 block w-full min-w-0 max-w-full rounded-lg border border-ink/20 bg-paper px-3 py-2.5" />
         </label>
         <label class="text-sm font-medium text-ink/80">
           To
-          <input v-model="toDate" type="date" class="mt-2 block w-full rounded-lg border border-ink/20 bg-paper px-3 py-2.5" />
+          <input v-model="toDate" type="date" class="mt-2 block w-full min-w-0 max-w-full rounded-lg border border-ink/20 bg-paper px-3 py-2.5" />
         </label>
         <label class="text-sm font-medium text-ink/80">
           Sort by date

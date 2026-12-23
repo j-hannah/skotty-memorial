@@ -25,8 +25,8 @@
       <button class="btn mt-5" type="button" @click="toggleForm">
         {{ showForm ? 'Close form' : 'Share a memory' }}
       </button>
-      <Transition name="memory-panel" mode="out-in">
-        <p v-if="submitted" key="success" class="mt-5 rounded-2xl bg-white p-5 text-dusk" role="status">
+      <Transition name="memory-panel" mode="out-in" @after-enter="onMemoryPanelEntered">
+        <p v-if="submitted" key="success" ref="successMessage" class="mt-5 rounded-2xl bg-white p-5 text-dusk" role="status">
           Thank you for sharing your memory. It will appear on the page once it has been reviewed and approved.
         </p>
         <form v-else-if="showForm" id="memory-submission-form" key="form" class="mx-auto mt-6 max-w-2xl text-left" :aria-busy="isSubmitting" @submit.prevent="submitMemory">
@@ -117,6 +117,7 @@ function formatSubmittedAt(value: string) {
 
 const showForm = ref(false)
 const submitted = ref(false)
+const successMessage = ref<HTMLElement | null>(null)
 const isSubmitting = ref(false)
 const name = ref('')
 const memory = ref('')
@@ -201,6 +202,15 @@ function toggleForm() {
   showForm.value = !showForm.value
   errorMessage.value = ''
   turnstileToken.value = ''
+}
+
+function onMemoryPanelEntered() {
+  if (!submitted.value) {
+    if (showForm.value) renderTurnstile()
+    return
+  }
+  const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+  successMessage.value?.scrollIntoView({ behavior, block: 'center' })
 }
 
 async function submitMemory() {

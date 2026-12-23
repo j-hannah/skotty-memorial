@@ -20,6 +20,8 @@ npm run dev
 ```
 Adjust the old paths if your folders differ. `npm run generate` makes a static site.
 
+Run `npm run typecheck` to check the app, server, shared code, and Nuxt configuration.
+
 ## Deploy to Cloudflare
 
 Authenticate Wrangler with `npx wrangler login`, then run:
@@ -36,7 +38,7 @@ To enable memory submissions, configure the Worker with these environment variab
 - `TURNSTILE_SECRET`
 - `TURNSTILE_HOSTNAMES`
 
-The `SCOTT_MEMORY` send binding is declared in `wrangler.jsonc`. Set the sender and destination variables in the Worker environment to verified addresses on your Cloudflare account. Submissions are emailed for manual review; they are not published automatically.
+The `SCOTT_MEMORY` send binding and production sender and destination variables are declared in `wrangler.jsonc`. The sender and destination must be verified addresses on your Cloudflare account. Submissions are emailed for manual review; they are not published automatically.
 
 Use the existing Turnstile widget site key in `NUXT_PUBLIC_TURNSTILE_SITE_KEY` for local builds and in the build environment for deployments. Set `TURNSTILE_SECRET` safely on the Worker.
 
