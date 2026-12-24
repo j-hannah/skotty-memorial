@@ -3,6 +3,8 @@
     <p class="h-display text-3xl text-white">Scott Patrick Hannah</p>
     <p class="mt-2 text-sm tracking-widest">{{ site.born }} &ndash; {{ site.died }}</p>
     <p class="mx-auto mt-6 max-w-md italic text-white/70">He never knew a stranger.</p>
+    <p v-if="visitTotal" class="mt-6 text-xs text-white/70">Graveside visits: {{ visitTotal.visits.toLocaleString() }}</p>
+    <p v-else-if="visitTotalError" class="mt-6 text-xs text-white/70">Graveside visit count is temporarily unavailable.</p>
     <nav aria-label="Footer navigation" class="mt-8 flex flex-wrap justify-center gap-6 text-sm">
       <NuxtLink to="/story" class="transition hover:text-white">His Story</NuxtLink><NuxtLink to="/videos" class="transition hover:text-white">Videos</NuxtLink><NuxtLink to="/photos" class="transition hover:text-white">Photos</NuxtLink><NuxtLink to="/social" class="transition hover:text-white">Social</NuxtLink>
       <NuxtLink to="/remembering" class="transition hover:text-white">Remembering</NuxtLink><NuxtLink to="/give-back" class="transition hover:text-white">Give Back</NuxtLink>
@@ -21,6 +23,10 @@
 import site from '~/data/site.json'
 
 const preferencesUnavailable = ref(false)
+const { data: visitTotal, error: visitTotalError } = await useFetch<{ visits: number }>('/api/visits', {
+  key: 'qr-visit-total',
+  server: false,
+})
 
 function openCookiePreferences() {
   if (typeof window.revisitCkyConsent !== 'function') {

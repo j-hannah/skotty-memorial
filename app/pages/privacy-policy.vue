@@ -17,6 +17,7 @@
         <h2>Information collected automatically</h2>
         <p>When you visit, hosting, security, and other service providers may receive technical information such as your IP address, browser and device information, pages requested, and the time of your visit. Cookies and similar technologies may also be used for site operation, security, consent management, and analytics.</p>
         <p>Google Tag Manager is used to manage tags, which may include Google Analytics. CookieYes manages the cookie banner and preferences. See the <NuxtLink to="/cookie-policy">Cookie Policy</NuxtLink> for more information about cookies and the available controls.</p>
+        <p>When you open the memorial&rsquo;s QR link and accept analytics cookies, the site uses a random browser identifier to count QR-link visits at most once every 12 hours and estimate returning browsers. This is not a count of individual people or confirmed graveside visits. No location or IP address is used by this counter.</p>
 
         <h2>How information is used and shared</h2>
         <p>Information is used to operate and protect the site, review and publish memories, understand site use, and manage cookie preferences. Service providers process information as needed to provide their services. These include Cloudflare for hosting, security, verification, and submission email; CookieYes for consent management; and Google for tags, analytics, and fonts.</p>
@@ -24,6 +25,7 @@
 
         <h2>Retention and security</h2>
         <p>Memory submission emails are kept indefinitely, and published memories may remain on the site indefinitely. Service providers may retain technical and consent information according to their own settings and policies. Reasonable steps are taken to protect information, but no online service can guarantee absolute security.</p>
+        <p>The QR counter cookie expires two years after a counted visit. The database stores its random identifier and the time of the last counted visit; expired records are removed when another QR visit is recorded. The site also keeps the time of each counted visit without a browser identifier, along with aggregate counts, indefinitely. Withdrawing analytics consent removes the cookie and requests deletion of its identifier record; visit history and aggregate counts cannot be adjusted to remove a particular browser.</p>
 
         <h2>Your choices</h2>
         <p>You may leave the name field blank when submitting a memory. You can change your cookie choices at any time using <strong>Cookie Preferences</strong> in the footer. Your browser may also offer controls for cookies. Depending on where you live, you may have additional privacy rights under applicable law.</p>

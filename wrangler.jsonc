@@ -3,6 +3,13 @@
   "name": "skotty-memorial",
   "main": ".output/server/index.mjs",
   "compatibility_date": "2026-12-16",
+  "d1_databases": [
+    {
+      "binding": "VISITS_DB",
+      "database_name": "skotty-memorial-visits",
+      "database_id": "e0155d1c-6017-4411-98a9-547630ce2a80"
+    }
+  ],
   "send_email": [
     {
       "name": "SCOTT_MEMORY",
