@@ -31,3 +31,89 @@
 @utility wrap { margin-inline: auto; max-width: 72rem; padding-inline: 1.25rem; @media (min-width: 40rem) { padding-inline: 2rem; } }
 @utility btn { display: inline-flex; align-items: center; cursor: pointer; border-radius: 9999px; background-color: var(--color-dusk); color: #fff; padding: 0.75rem 1.5rem; font-size: 0.875rem; font-weight: 600; transition: background-color .2s; &:hover { background-color: var(--color-ink); } &:disabled { cursor: not-allowed; opacity: .5; } }
 @utility btn-ghost { display: inline-flex; align-items: center; cursor: pointer; border-radius: 9999px; border: 1px solid color-mix(in oklab, var(--color-dusk) 30%, transparent); color: var(--color-dusk); padding: 0.75rem 1.5rem; font-size: 0.875rem; font-weight: 600; transition: all .2s; &:hover:not(:disabled) { background-color: var(--color-dusk); color: #fff; } &:disabled { cursor: not-allowed; opacity: .5; } }
+
+/* CookieYes applies its configured colors inline. */
+.cky-consent-bar,
+.cky-preference-center {
+  background-color: var(--color-paper) !important;
+  border-color: color-mix(in oklab, var(--color-dusk) 20%, transparent) !important;
+  border-radius: 1.25rem !important;
+  box-shadow: 0 16px 48px rgb(41 36 49 / 20%) !important;
+}
+
+.cky-consent-bar .cky-title,
+.cky-preference-center .cky-preference-title {
+  color: var(--color-dusk) !important;
+  font-family: var(--font-display) !important;
+  font-size: 1.5rem !important;
+  font-weight: 400 !important;
+  line-height: 1.2 !important;
+}
+
+.cky-consent-bar .cky-notice-des,
+.cky-preference-center .cky-preference-content-wrapper,
+.cky-preference-center .cky-accordion-btn,
+.cky-preference-center .cky-accordion-header-des {
+  color: var(--color-ink) !important;
+}
+
+.cky-consent-container .cky-btn,
+.cky-preference-center .cky-btn {
+  border-radius: 9999px !important;
+  font-family: var(--font-sans) !important;
+  font-weight: 600 !important;
+}
+
+.cky-consent-container .cky-btn-accept,
+.cky-consent-container .cky-btn-reject,
+.cky-preference-center .cky-btn-accept,
+.cky-preference-center .cky-btn-reject,
+.cky-preference-center .cky-btn-preferences {
+  background-color: var(--color-dusk) !important;
+  border-color: var(--color-dusk) !important;
+  color: #fff !important;
+}
+
+.cky-consent-container .cky-btn-customize {
+  background-color: transparent !important;
+  border-color: var(--color-dusk) !important;
+  color: var(--color-dusk) !important;
+}
+
+.cky-consent-container .cky-btn-customize:hover {
+  background-color: var(--color-sand) !important;
+}
+
+.cky-consent-container .cky-btn-accept:hover,
+.cky-consent-container .cky-btn-reject:hover,
+.cky-preference-center .cky-btn-accept:hover,
+.cky-preference-center .cky-btn-reject:hover,
+.cky-preference-center .cky-btn-preferences:hover {
+  background-color: var(--color-ink) !important;
+}
+
+.cky-consent-container .cky-btn:focus-visible,
+.cky-preference-center .cky-btn:focus-visible {
+  outline: 3px solid var(--color-ember);
+  outline-offset: 2px;
+}
+
+.cky-preference-center .cky-show-desc-btn {
+  color: var(--color-ember) !important;
+}
+
+.cky-preference-center .cky-always-active {
+  color: var(--color-dusk) !important;
+}
+
+.cky-preference-center .cky-switch input:checked {
+  background-color: var(--color-dusk) !important;
+}
+
+.cky-preference-center .cky-footer-shadow {
+  background: linear-gradient(180deg, rgb(250 247 252 / 0%) 0%, var(--color-paper) 100%) !important;
+}
+
+.cky-btn-revisit-wrapper {
+  background-color: var(--color-dusk) !important;
+}

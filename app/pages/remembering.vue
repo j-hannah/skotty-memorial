@@ -21,7 +21,7 @@
     <div class="mt-12 rounded-3xl bg-sand p-8 text-center">
       <h2 class="h-display text-2xl">Share a memory of Scott</h2>
       <p class="mt-2 text-ink/70">A story, a photo, a funny moment. It all helps keep him with us.</p>
-      <p class="mt-2 text-sm text-ink/60">Submissions are reviewed before they are added to the page. Leave your name blank to share anonymously.</p>
+      <p class="mt-2 text-sm text-ink/60">Submissions are reviewed before they are added to the page. By submitting a memory, you give permission for it and your name, if provided, to be published. Leave your name blank to omit it. See the <NuxtLink to="/privacy-policy" class="underline hover:text-dusk">Privacy Policy</NuxtLink> for details.</p>
       <button class="btn mt-5" type="button" @click="toggleForm">
         {{ showForm ? 'Close form' : 'Share a memory' }}
       </button>
@@ -38,7 +38,7 @@
             type="text"
             maxlength="100"
             autocomplete="name"
-            placeholder="Leave blank to remain anonymous"
+            placeholder="Leave blank to omit your name"
           >
           <label for="memory-text" class="mb-2 block text-sm font-semibold text-ink">Your memory</label>
           <LazyMemoryEditor v-model="memory" />

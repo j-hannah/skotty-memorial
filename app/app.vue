@@ -1,6 +1,6 @@
 <script setup lang="ts">
 useScriptGoogleTagManager({
-  id: 'GTM-WS3F5WKT',
+  id: 'GTM-KX28BHF7',
 })
 
 const siteUrl = 'https://www.scottphannah.com'

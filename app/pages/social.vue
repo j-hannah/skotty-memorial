@@ -21,11 +21,11 @@
         </label>
         <label class="text-sm font-medium text-ink/80">
           From
-          <input v-model="fromDate" type="date" class="mt-2 block w-full min-w-0 max-w-full rounded-lg border border-ink/20 bg-paper px-3 py-2.5" />
+          <DateFilterInput v-model="fromDate" />
         </label>
         <label class="text-sm font-medium text-ink/80">
           To
-          <input v-model="toDate" type="date" class="mt-2 block w-full min-w-0 max-w-full rounded-lg border border-ink/20 bg-paper px-3 py-2.5" />
+          <DateFilterInput v-model="toDate" />
         </label>
         <label class="text-sm font-medium text-ink/80">
           Sort by date
