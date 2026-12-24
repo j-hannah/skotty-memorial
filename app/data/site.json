@@ -4,6 +4,10 @@
  "born": "October 1, 1994",
  "died": "November 27, 2022",
  "tagline": "Loving son, brother, grandson, nephew, uncle and friend.",
- "shareMemoryUrl": "mailto:CHANGE_ME@example.com?subject=A%20memory%20of%20Scott",
- "galaDonate": "https://galaofhope.net/donate"
+ "shareMemoryUrl": "/remembering",
+ "galaDonate": "https://galaofhope.net/donate",
+ "ketteringHealthFoundationDonate": "https://ketteringhealth.org/give/kettering-health-foundation/?form=General",
+ "meganMeierFoundationDonate": "https://www.meganmeierfoundation.org/donate",
+ "ohio4hFoundation": "https://ohio4h.org/foundation",
+ "ohio4hFoundationEmail": "ohio4hfoundation@osu.edu"
 }

@@ -80,7 +80,6 @@ Home, His Story (chapters: growing up, NO BULL, creative, cancer journey, family
 - Memory submissions use a WYSIWYG editor with bold, italic, underline, headings, lists, block quotes, and dividers. Existing links are preserved, but there is no link-insertion control. Images, tables, and raw HTML are not supported.
 - YouTube `postingDate` values from the old data look off for some videos; dates are only shown for TikToks.
 
-- Set `shareMemoryUrl` in `data/site.json` to a real email or form link.
 - Videos are all approved; `data/memories.json` quotes still need each author's OK.
 
 ## Nuxt 4 notes

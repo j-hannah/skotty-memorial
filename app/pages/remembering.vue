@@ -20,8 +20,7 @@
     <p v-else class="mt-8 rounded-2xl border border-dashed border-ink/20 p-8 text-ink/60">No memories are available to display just yet.</p>
     <div class="mt-12 rounded-3xl bg-sand p-8 text-center">
       <h2 class="h-display text-2xl">Share a memory of Scott</h2>
-      <p class="mt-2 text-ink/70">A story, a photo, a funny moment. It all helps keep him with us.</p>
-      <p class="mt-2 text-sm text-ink/60">Submissions are reviewed before they are added to the page. By submitting a memory, you give permission for it and your name, if provided, to be published. Leave your name blank to omit it. See the <NuxtLink to="/privacy-policy" class="underline hover:text-dusk">Privacy Policy</NuxtLink> for details.</p>
+      <p class="mt-2 text-ink/70">A story, a funny moment, a favorite memory. It all helps keep him with us.</p>
       <button class="btn mt-5" type="button" @click="toggleForm">
         {{ showForm ? 'Close form' : 'Share a memory' }}
       </button>
@@ -43,6 +42,7 @@
           <label for="memory-text" class="mb-2 block text-sm font-semibold text-ink">Your memory</label>
           <LazyMemoryEditor v-model="memory" />
           <p class="mt-2 text-right text-sm text-ink/60">{{ memory.length }} / 5000 characters</p>
+          <p class="mt-3 text-sm text-ink/60">Submissions are reviewed before they are added to the page. By submitting a memory, you give permission for it and your name, if provided, to be published. Leave your name blank to omit it. See the <NuxtLink to="/privacy-policy" class="underline hover:text-dusk">Privacy Policy</NuxtLink> for details.</p>
           <div v-if="turnstileSiteKey" class="mt-4">
             <div id="memory-turnstile" ref="turnstileContainer"></div>
           </div>

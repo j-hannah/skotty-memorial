@@ -39,7 +39,6 @@ Home, His Story (chapters: growing up, NO BULL, creative, cancer journey, family
 - `data/memories.json` quotes are unapproved by default; get each person's okay.
 - YouTube `postingDate` values from the old data look off for some videos; dates are only shown for TikToks.
 
-- Set `shareMemoryUrl` in `data/site.json` to a real email or form link.
 - Videos are all approved; `data/memories.json` quotes still need each author's OK.
 
 ## Nuxt 4 notes

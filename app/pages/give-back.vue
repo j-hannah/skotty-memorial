@@ -15,18 +15,24 @@
         </section>
 
         <section class="flex flex-col rounded-2xl border border-ink/10 bg-white p-6">
-          <h3 class="h-display text-2xl">Cancer research</h3>
-          <p class="mt-3 flex-1 leading-relaxed text-ink/75">Give to a cancer research organization or campaign advancing better treatments and hope for patients.</p>
+          <h3 class="h-display text-2xl">Kettering Health</h3>
+          <p class="mt-3 flex-1 leading-relaxed text-ink/75">Scott received cancer treatment at Soin Medical Center. Support the Kettering Health Foundation, which helps patients and families and supports cancer care in the community.</p>
+          <a :href="site.ketteringHealthFoundationDonate" target="_blank" rel="noopener" class="btn mt-5 self-start">Give to Kettering Health</a>
         </section>
 
         <section class="flex flex-col rounded-2xl border border-ink/10 bg-white p-6">
           <h3 class="h-display text-2xl">Anti-bullying campaigns</h3>
-          <p class="mt-3 flex-1 leading-relaxed text-ink/75">Support a campaign helping young people build safer, kinder communities, and carry forward Scott&rsquo;s work with the NO BULL Challenge.</p>
+          <p class="mt-3 flex-1 leading-relaxed text-ink/75">Carry forward Scott&rsquo;s anti-bullying work through the Megan Meier Foundation, which provides education and support to end bullying, cyberbullying, and suicide. Scott received the foundation&rsquo;s Memorial Scholarship.</p>
+          <a :href="site.meganMeierFoundationDonate" target="_blank" rel="noopener" class="btn mt-5 self-start">Support Megan Meier Foundation</a>
         </section>
 
         <section class="flex flex-col rounded-2xl border border-ink/10 bg-sand p-6">
           <h3 class="h-display text-2xl">Scott Hannah Memorial Scholarship</h3>
-          <p class="mt-3 flex-1 leading-relaxed text-ink/75">The scholarship, in partnership with the 4-H Foundation, rewards people who serve their communities.</p>
+          <p class="mt-3 flex-1 leading-relaxed text-ink/75">The scholarship, in partnership with the Ohio 4-H Foundation, rewards people who serve their communities.</p>
+          <div class="mt-5 flex flex-wrap items-center gap-3">
+            <a :href="site.ohio4hFoundation" target="_blank" rel="noopener" class="btn-ghost">Visit Ohio 4-H Foundation</a>
+            <a :href="`mailto:${site.ohio4hFoundationEmail}?subject=Scott%20Hannah%20Memorial%20Scholarship`" class="text-sm font-semibold text-dusk underline decoration-ember/50 underline-offset-4">Ask about the scholarship</a>
+          </div>
         </section>
       </div>
     </section>
