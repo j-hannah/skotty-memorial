@@ -16,8 +16,12 @@
       <section id="no-bull" class="scroll-mt-24">
         <h2 class="h-display text-3xl">The NO BULL Guys</h2>
         <div class="prose prose-lg mt-4 max-w-none">
-          <p>In 2012, Scott and his best friend Tyler Gregory made a video asking teens to stand up to bullying. It placed among the top 15 in the Great American NO BULL Challenge, and the two became national spokespeople.</p>
-          <p>They spent years traveling the country, speaking at schools and events, and appeared on NBC&rsquo;s TODAY show. Their work earned the Prudential Spirit of Community Award and the Megan Meier Foundation Memorial Scholarship.</p>
+          <h3>A message that began close to home</h3>
+          <p>In 2012, Scott was 17 and his friend Tyler Gregory was 18. The loss of 14-year-old Jamey Rodemeyer, who had experienced bullying, helped prompt them to act. They wanted teens facing bullying to know they were not alone, their lives mattered, and they deserved kindness and respect.</p>
+          <p>Their first major project was a video, &ldquo;Don&rsquo;t Lose Hope, Stand Up to Bullying!&rdquo; Made as a local youth project, it placed among the top 15 in the Great American NO BULL Challenge and helped Scott and Tyler become national spokespeople for the campaign.</p>
+          <h3>Taking the message further</h3>
+          <p>Scott and Tyler brought their message to schools and youth leadership groups, including 4-H and FCCLA. They also participated in the Federal Partners in Bullying Prevention Summit in Washington, D.C. Their work earned recognition including the Prudential Spirit of Community Award, the Megan Meier Foundation Memorial Scholarship, and Shining Star Awards.</p>
+          <p>They spent years traveling and speaking at schools and events, and appeared on NBC&rsquo;s <em>TODAY</em> show. Scott&rsquo;s aim was to help young people stand up against bullying and support one another.</p>
         </div>
         <div class="mt-6 aspect-video overflow-hidden rounded-2xl bg-black shadow-lg">
           <iframe class="h-full w-full" src="https://www.youtube-nocookie.com/embed/nVRTgBfVP5o" title="Don't Lose Hope, Stand Up To Bullying" loading="lazy" allowfullscreen />

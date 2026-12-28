@@ -18,7 +18,7 @@
       </figure>
     </div>
     <p v-else class="mt-8 rounded-2xl border border-dashed border-ink/20 p-8 text-ink/60">No memories are available to display just yet.</p>
-    <div class="mt-12 rounded-3xl bg-sand p-8 text-center">
+    <div id="share-memory" class="mt-12 scroll-mt-24 rounded-3xl bg-sand p-8 text-center">
       <h2 class="h-display text-2xl">Share a memory of Scott</h2>
       <p class="mt-2 text-ink/70">A story, a funny moment, a favorite memory. It all helps keep him with us.</p>
       <button class="btn mt-5" type="button" @click="toggleForm">

@@ -15,6 +15,7 @@
     "postinstall": "nuxt prepare",
     "typecheck": "nuxt typecheck",
     "test:visits": "node --test tests/visit-counter.test.mjs",
+    "test:graveside": "node --test tests/graveside.test.mjs",
     "test:visit-history": "node --test tests/visit-history.test.mjs",
     "visits:day": "node scripts/qr-visits.mjs",
     "photos": "node scripts/import-photos.mjs",
