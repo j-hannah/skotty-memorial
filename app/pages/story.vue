@@ -9,7 +9,7 @@
       <section id="early" class="scroll-mt-24">
         <h2 class="h-display text-3xl">Growing up</h2>
         <div class="prose prose-lg mt-4 max-w-none">
-          <p>Scott Patrick Hannah was born October 1, 1994, in Rome, New York, the son of Tim and Tracie (O&rsquo;Dell) Hannah, and grew up in South Charleston, Ohio, alongside his brothers Rob and Joey.</p>
+          <p>Scott Patrick &ldquo;Tater Tot&rdquo; Hannah was born October 1, 1994, in Rome, New York, the son of Tim and Tracie (O&rsquo;Dell) Hannah, and grew up in South Charleston, Ohio, alongside his brothers Rob and Joey.</p>
           <p>At Southeastern High School he played in the Marching Band, joined FCCLA, and ran track and cross country. His school 5K record stands to this day. He graduated in 2013, and earned his college degree in 2017.</p>
         </div>
       </section>

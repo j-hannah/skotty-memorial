@@ -21,3 +21,19 @@ test('the QR URL redirects to the graveside page with tracking intent', async ()
   assert.match(html, /Greenlawn Cemetery/)
   assert.match(html, /findagrave\.com\/memorial\/247404853/)
 })
+
+test('direct visits show a general welcome and the home obituary links to it', async () => {
+  const [page, home] = await Promise.all([
+    fetch(new URL('/graveside', origin)),
+    fetch(new URL('/', origin)),
+  ])
+  assert.equal(page.status, 200)
+  const html = await page.text()
+  assert.match(html, /<h1[^>]*>Visiting Scott<\/h1>/)
+  assert.doesNotMatch(html, /Thank you for visiting Scott/)
+
+  assert.equal(home.status, 200)
+  const homeHtml = await home.text()
+  assert.match(homeHtml, /Scott is laid to rest at Greenlawn Cemetery in South Charleston, Ohio/)
+  assert.match(homeHtml, /href="\/graveside"[^>]*>Visiting Scott/)
+})

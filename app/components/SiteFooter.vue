@@ -1,6 +1,6 @@
 <template>
   <footer class="mt-28 bg-dusk py-14 text-center text-white/80">
-    <p class="h-display text-3xl text-white">Scott Patrick Hannah</p>
+    <p class="h-display text-3xl text-white">Scott Patrick &ldquo;Tater Tot&rdquo; Hannah</p>
     <p class="mt-2 text-sm tracking-widest">{{ site.born }} &ndash; {{ site.died }}</p>
     <p class="mx-auto mt-6 max-w-md italic text-white/70">He never knew a stranger.</p>
     <p v-if="visitTotal" class="mt-6 text-xs text-white/70">Graveside visits: {{ visitTotal.visits.toLocaleString() }}</p>

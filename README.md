@@ -58,7 +58,7 @@ The privacy and cookie policies are linked in the footer. The cookie policy is g
 
 The permanent QR destination is `https://www.scottphannah.com/visit`. It redirects to `/graveside` and records a QR-link visit only after the visitor accepts CookieYes analytics cookies. Direct visits to `/graveside` are not counted. It does not collect location or verify that the visitor is at the grave. Repeat visits from the same browser count at most once per 12 hours. The footer displays the aggregate count as graveside visits; a separate approximate browser count is stored in D1 but is not public.
 
-The redirect briefly adds `?from=qr`; the graveside page moves that marker into browser history state and removes it from the visible URL. The marker remains through a reload while awaiting consent. Run `npm run dev -- --port 3217` and then `npm run test:graveside` in another terminal to check the redirect and page locally.
+The redirect briefly adds `?from=qr`; the graveside page moves that marker into browser history state and removes it from the visible URL. The tracking marker remains through a reload while awaiting consent, and the QR-specific welcome remains on reload after counting. Direct visitors see a general welcome. Run `npm run dev -- --port 3217` and then `npm run test:graveside` in another terminal to check the redirect and page locally.
 
 Printable QR files are available as [SVG](resources/qr/scott-memorial-qr.svg) and [PNG](resources/qr/scott-memorial-qr.png).
 Layouts with text are available in horizontal ([SVG](resources/qr/scott-memorial-qr-horizontal.svg), [PNG](resources/qr/scott-memorial-qr-horizontal.png)) and vertical ([SVG](resources/qr/scott-memorial-qr-vertical.svg), [PNG](resources/qr/scott-memorial-qr-vertical.png)) formats.

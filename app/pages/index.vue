@@ -6,7 +6,7 @@
       <div class="wrap grid items-center gap-12 py-20 md:grid-cols-5 md:py-28">
         <div class="animate-rise md:col-span-3">
           <p class="eyebrow !text-white/70">In loving memory</p>
-          <h1 class="h-display mt-4 text-5xl leading-[1.05] sm:text-7xl">Scott Patrick<br />Hannah</h1>
+          <h1 class="h-display mt-4 whitespace-nowrap text-[min(9vw,4.5rem)] leading-[1.05] md:text-[min(5.5vw,4.5rem)]">Scott P. Hannah</h1>
           <p class="mt-5 text-lg tracking-widest text-white/80">{{ site.born }} &ndash; {{ site.died }}</p>
           <p class="h-display mt-8 max-w-lg text-2xl italic text-white/90">{{ site.tagline }}</p>
           <div class="mt-10 flex flex-wrap gap-3">
@@ -89,10 +89,14 @@
     <section class="wrap mt-24">
       <div class="rounded-3xl bg-sand p-8 sm:p-12">
         <p class="eyebrow">Obituary</p>
-        <h2 class="h-display mt-2 text-3xl">Scott Patrick &ldquo;Tater Tot&rdquo; Hannah</h2>
+        <h2 class="h-display mt-2 text-3xl">Scott P. &ldquo;Tater Tot&rdquo; Hannah</h2>
         <div class="mt-6 grid gap-6 text-[15px] leading-relaxed text-ink/80 md:grid-cols-2">
           <p v-for="(p, i) in obit" :key="i">{{ p }}</p>
         </div>
+        <p class="mt-6 text-[15px] leading-relaxed text-ink/80">
+          Scott is laid to rest at Greenlawn Cemetery in South Charleston, Ohio.
+          <NuxtLink to="/graveside" class="font-semibold text-ember underline underline-offset-2">Visiting Scott &rarr;</NuxtLink>
+        </p>
       </div>
     </section>
 

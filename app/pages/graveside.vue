@@ -3,9 +3,10 @@
     <section class="bg-dusk text-white">
       <div class="wrap grid items-center gap-10 py-16 md:grid-cols-2 md:py-20">
         <div>
-          <p class="eyebrow !text-white/70">Remembering Scott</p>
-          <h1 class="h-display mt-4 text-4xl leading-tight sm:text-5xl">Thank you for visiting Scott</h1>
-          <p class="mt-6 max-w-xl text-lg leading-relaxed text-white/85">It means so much that you stopped by to remember him. Whether you knew Scott or are just getting to know him, we&rsquo;re glad you&rsquo;re here.</p>
+          <p class="eyebrow !text-white/70">Remembering Tater Tot</p>
+          <h1 class="h-display mt-4 text-4xl leading-tight sm:text-5xl">{{ cameFromVisit ? 'Thank you for visiting Scott' : 'Visiting Scott' }}</h1>
+          <p v-if="cameFromVisit" class="mt-6 max-w-xl text-lg leading-relaxed text-white/85">It means so much that you stopped by to remember him. Whether you knew Scott or are just getting to know him, we&rsquo;re glad you&rsquo;re here.</p>
+          <p v-else class="mt-6 max-w-xl text-lg leading-relaxed text-white/85">Find information about visiting Scott&rsquo;s resting place and spend some time remembering him.</p>
           <NuxtLink to="/story" class="mt-8 inline-flex rounded-full bg-white px-6 py-3 text-sm font-semibold text-dusk hover:bg-sand">Get to know Scott</NuxtLink>
         </div>
         <img src="/photos/favs/scott-hannah-1.jpg" alt="Scott Hannah" class="aspect-[4/3] w-full rounded-3xl object-cover shadow-xl" />
@@ -81,6 +82,7 @@ function nextFact() {
 
 const route = useRoute()
 const router = useRouter()
+const cameFromVisit = ref(route.query.from === 'qr')
 let recorded = false
 let recording = false
 let qrVisit = false
@@ -127,11 +129,12 @@ onMounted(async () => {
   active = true
   factIndex.value = Math.floor(Math.random() * facts.length)
   qrVisit = route.query.from === 'qr' || window.history.state?.scottQrVisit === true
+  cameFromVisit.value = qrVisit || window.history.state?.scottGravesideArrival === true
   if (route.query.from === 'qr') {
     const query = { ...route.query }
     delete query.from
     try {
-      await router.replace({ path: route.path, query, hash: route.hash, state: { scottQrVisit: true } })
+      await router.replace({ path: route.path, query, hash: route.hash, state: { scottQrVisit: true, scottGravesideArrival: true } })
     } catch (error) {
       console.error('Could not clean the QR visit URL.', error)
     }
