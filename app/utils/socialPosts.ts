@@ -63,7 +63,7 @@ const facebookPosts: SocialPost[] = facebookData.posts.map(post => {
 })
 
 const instagramPosts = (
-  posts: typeof instagramSqwaData.posts,
+  posts: Array<(typeof instagramSqwaData.posts)[number] | (typeof instagramFilmsData.posts)[number]>,
   source: Extract<SocialSource, 'instagram-sqwa' | 'instagram-films'>,
   sourceLabel: string,
 ): SocialPost[] => posts.map(post => {

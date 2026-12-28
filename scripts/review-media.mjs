@@ -195,6 +195,7 @@ const server = http.createServer((req, res) => {
           const ok = r => typeof r === 'string' && byRel.has(r)
           const current = new Set(byRel.keys())
           const data = {
+            ...saved,
             exclude: [...new Set([...(saved.exclude ?? []).filter(r => !current.has(r)), ...(j.exclude ?? []).filter(ok)])].sort(),
             keep: [...new Set([...(saved.keep ?? []).filter(r => !current.has(r)), ...(j.keep ?? []).filter(ok)])].sort(),
             excludeVideoIds: saved.excludeVideoIds ?? [],

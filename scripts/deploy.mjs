@@ -3,6 +3,7 @@ import { access, copyFile, mkdir, readFile, readdir, stat, unlink } from 'node:f
 import { constants } from 'node:fs'
 import { dirname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { omitExcludedAssets } from './omit-excluded-assets.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const localVideos = join(root, 'public', 'videos')
@@ -104,7 +105,12 @@ async function collectVideos() {
     else videos.push(video)
   }
   if (!videos.length && !omitted.length) throw new Error('No referenced MP4 video files found.')
-  return { videos, omitted, excludedAssetPaths: [...excludedVideoPaths] }
+  return {
+    videos,
+    omitted,
+    excludedAssetPaths: [...excludedVideoPaths],
+    excludedPhotoPaths: mediaExclusions.excludeSocialAssets ?? [],
+  }
 }
 
 async function stageVideos(videos) {
@@ -113,17 +119,6 @@ async function stageVideos(videos) {
     const destination = join(publicDirectory, video.key)
     await mkdir(dirname(destination), { recursive: true })
     await copyFile(video.path, destination)
-  }
-}
-
-async function omitExcludedAssets(paths) {
-  const publicVideos = join(root, '.output', 'public', 'videos')
-  for (const relativePath of paths) {
-    const path = resolve(publicVideos, relativePath)
-    if (!path.startsWith(publicVideos + sep)) {
-      throw new Error(`Excluded media path is outside public/videos: ${relativePath}`)
-    }
-    if (await exists(path)) await unlink(path)
   }
 }
 
@@ -160,14 +155,16 @@ async function skipOversizedAssets() {
 
 try {
   const dryRun = process.argv.includes('--dry-run')
-  const { videos, omitted, excludedAssetPaths } = await collectVideos()
+  const { videos, omitted, excludedAssetPaths, excludedPhotoPaths } = await collectVideos()
   const omittedVideoPaths = omitted.map(video => `/${video.key}`).join(',')
   console.log(`Building app with ${videos.length} videos; ${omitted.length} oversized video(s) will be skipped.`)
   await run('npm', ['run', 'build'], {
     NUXT_PUBLIC_OMITTED_VIDEO_PATHS: omittedVideoPaths,
   })
   await stageVideos(videos)
-  await omitExcludedAssets(excludedAssetPaths)
+  const publicDirectory = join(root, '.output', 'public')
+  await omitExcludedAssets(publicDirectory, excludedAssetPaths, 'videos')
+  await omitExcludedAssets(publicDirectory, excludedPhotoPaths, 'photos')
   await skipOversizedAssets()
 
   if (dryRun) {

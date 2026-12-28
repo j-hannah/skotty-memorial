@@ -91,7 +91,7 @@ Register `scott_visit_browser` as an analytics cookie in CookieYes, update its g
 
 The script searches `public/videos` and, by default, the sibling `..\skotty-memorial\public\videos` folder for the old site's TikTok videos. Set `LEGACY_VIDEO_DIR` if that folder is elsewhere.
 
-Video removals are tracked in `app/data/media-exclude.json`. TikTok file paths are preselected by `npm run review` when reviewing `public/videos`; excluded video IDs also stay hidden from the site and are preserved when the review is saved.
+Media removals are tracked in `app/data/media-exclude.json`. TikTok file paths are preselected by `npm run review` when reviewing `public/videos`; excluded video IDs and social photo paths are preserved when the review is saved. The build, generate and deploy scripts remove excluded social photos and listed video files from the built site. If social data is reimported, review it again before publishing.
 The three family videos larger than Cloudflare's 25 MiB asset limit are stored under `archived/videos/family` and excluded from deployment.
 
 ## What came from the old site
