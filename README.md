@@ -58,7 +58,7 @@ The privacy and cookie policies are linked in the footer. The cookie policy is g
 
 The permanent QR destination is `https://www.scottphannah.com/visit`. It redirects to `/graveside` and records a QR-link visit only after the visitor accepts CookieYes analytics cookies. Direct visits to `/graveside` are not counted. It does not collect location or verify that the visitor is at the grave. Repeat visits from the same browser count at most once per 12 hours. The footer displays the aggregate count as graveside visits; a separate approximate browser count is stored in D1 but is not public.
 
-The redirect briefly adds `?from=qr`; the graveside page moves that marker into browser history state and removes it from the visible URL. The tracking marker remains through a reload while awaiting consent, and the QR-specific welcome remains on reload after counting. Direct visitors see a general welcome. Run `npm run dev -- --port 3217` and then `npm run test:graveside` in another terminal to check the redirect and page locally.
+The redirect briefly adds `?from=qr`; the graveside page moves that marker into browser history state and removes it from the visible URL. The tracking marker remains through a reload while awaiting consent, and the QR-specific welcome remains on reload after counting. That welcome gently invites visitors to scan on future visits and makes clear that scanning is optional. Direct visitors see a general welcome without the invitation. Run `npm run dev -- --port 3217` and then `npm run test:graveside` in another terminal to check the redirect and page locally.
 
 Printable QR files are available as [SVG](resources/qr/scott-memorial-qr.svg) and [PNG](resources/qr/scott-memorial-qr.png).
 Layouts with text are available in horizontal ([SVG](resources/qr/scott-memorial-qr-horizontal.svg), [PNG](resources/qr/scott-memorial-qr-horizontal.png)) and vertical ([SVG](resources/qr/scott-memorial-qr-vertical.svg), [PNG](resources/qr/scott-memorial-qr-vertical.png)) formats.
@@ -106,6 +106,20 @@ The three family videos larger than Cloudflare's 25 MiB asset limit are stored u
 
 ## Site map
 Home, His Story (chapters: growing up, NO BULL, creative, cancer journey, family), Videos (tabs), Photos, Remembering (memories + news), Give Back (scholarship). Old URLs redirect.
+
+### Facebook memory seeds
+
+Run `node scripts/download-group-images.mjs` to archive all images in the Facebook group export under `public/photos/social/facebook-group`. The importer deduplicates URLs, validates image formats, preserves original URLs in each record's `image_source_urls`, and updates `images` to local public paths. It also handles comment images when present. Reruns reuse valid local files and restore missing ones. Expired Facebook link-preview proxies are downloaded from their embedded public image URLs on the known source hosts. Failed downloads remain remote, are reported, and cause a nonzero exit code; successful downloads are still saved. Like the existing photo library, downloaded assets are ignored by Git and must remain available locally for builds and deployment. This does not publish group photos on the memories or social pages.
+
+`app/data/facebook-memories.json` contains complete personal recollections selected from `app/data/facebook-group-posts-2026-12-30.json`. Announcements, generic greetings, empty/media-only posts, and truncated "See more" captions are excluded. Posts referring to accompanying photos, drawings, or videos are also excluded while those attachments are not displayed; standalone stories that merely mention media remain. Memories using year offsets from their posting date, such as "3 years ago today," are excluded so they do not become misleading later; fixed calendar dates and life durations remain. Authors' names and profiles are omitted; full names mentioned in the selected text are shortened to first names. The Remembering page displays these seeds alongside approved site submissions, using the existing theme tokens.
+
+Each entry preserves the source post ID (or `group-position-N` when no post ID was captured) and its original `postedAt` date in `YYYY-MM-DD` format. An optional `memoryDate` retains an explicitly stated full event date as metadata only; standalone event-date lines are removed from the story text, and no "Memory from" label is displayed. Vague or relative dates are not guessed. The page displays and sorts by date shared, newest or oldest first, with undated approved submissions last. Date-only values display in UTC to avoid shifting the calendar day. Group seeds render as plain text, not Markdown.
+
+With a local dev server on port 3217, run `node --test tests/memories.test.mjs` to verify source fidelity, dates, privacy, and page rendering.
+
+Date-based removals use the original `postedAt` date, not `memoryDate`, and only affect the curated memories file; source posts and their downloaded images remain in the group export.
+
+The share-memory button and expandable submission form appear above the memories list so visitors can contribute without scrolling through the collection.
 
 ## To confirm
 - College graduation (May 26, 2017) confirmed; add the school name if you want it shown.

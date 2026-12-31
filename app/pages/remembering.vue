@@ -6,19 +6,7 @@
       description="Stories and memories from family, friends, and everyone whose life Scott touched."
     />
     <div class="wrap py-10">
-    <div v-if="approved.length" class="mt-10 grid gap-6 md:grid-cols-2">
-      <figure v-for="m in approved" :key="m.name" class="rounded-2xl border border-ink/10 bg-white p-7">
-        <blockquote class="memory-quote h-display text-xl leading-snug text-dusk" v-html="renderMemoryMarkdown(m.text)"></blockquote>
-        <figcaption class="mt-4 text-sm font-medium text-ink/60">
-          &mdash; {{ m.name }}
-          <time v-if="m.submittedAt && formatSubmittedAt(m.submittedAt)" :datetime="m.submittedAt" class="ml-1 font-normal">
-            &middot; Submitted {{ formatSubmittedAt(m.submittedAt) }}
-          </time>
-        </figcaption>
-      </figure>
-    </div>
-    <p v-else class="mt-8 rounded-2xl border border-dashed border-ink/20 p-8 text-ink/60">No memories are available to display just yet.</p>
-    <div id="share-memory" class="mt-12 scroll-mt-24 rounded-3xl bg-sand p-8 text-center">
+    <div id="share-memory" class="mb-12 scroll-mt-24 rounded-3xl bg-sand p-8 text-center">
       <h2 class="h-display text-2xl">Share a memory of Scott</h2>
       <p class="mt-2 text-ink/70">A story, a funny moment, a favorite memory. It all helps keep him with us.</p>
       <button class="btn mt-5" type="button" @click="toggleForm">
@@ -60,6 +48,41 @@
         </form>
       </Transition>
     </div>
+    <section aria-labelledby="memories-heading">
+      <div class="flex flex-wrap items-end justify-between gap-5">
+        <div>
+          <h2 id="memories-heading" class="h-display text-3xl text-dusk">Keeping his memory close</h2>
+          <p class="mt-2 max-w-2xl text-sm leading-relaxed text-ink/70">
+            Memories shared in Scott&rsquo;s Facebook group, with authors&rsquo; names omitted.
+            Dates show when each story was shared, not when it happened.
+          </p>
+        </div>
+        <label class="text-sm font-medium text-ink/80">
+          Sort by date shared
+          <select v-model="sortOrder" class="mt-2 block w-full rounded-lg border border-ink/20 bg-white px-3 py-2.5">
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+          </select>
+        </label>
+      </div>
+      <p class="mt-6 text-sm text-ink/60" aria-live="polite">{{ displayedMemories.length }} memories</p>
+    <div v-if="displayedMemories.length" class="mt-5 grid items-start gap-6 md:grid-cols-2">
+      <figure v-for="m in displayedMemories" :key="m.id" class="rounded-2xl border border-ink/10 bg-white p-6 sm:p-7">
+        <blockquote v-if="m.postedAt" class="whitespace-pre-line text-base leading-relaxed text-dusk">{{ m.text }}</blockquote>
+        <blockquote v-else class="memory-quote h-display text-xl leading-snug text-dusk" v-html="renderMemoryMarkdown(m.text)"></blockquote>
+        <figcaption class="mt-5 border-t border-ink/10 pt-4 text-sm font-medium text-ink/60">
+          <span v-if="m.name">&mdash; {{ m.name }}</span>
+          <time v-if="m.postedAt" :datetime="m.postedAt" class="block font-normal">
+            Shared {{ formatPostedAt(m.postedAt) }}
+          </time>
+          <time v-if="m.submittedAt && formatSubmittedAt(m.submittedAt)" :datetime="m.submittedAt" class="ml-1 font-normal">
+            &middot; Submitted {{ formatSubmittedAt(m.submittedAt) }}
+          </time>
+        </figcaption>
+      </figure>
+    </div>
+    <p v-else class="mt-8 rounded-2xl border border-dashed border-ink/20 p-8 text-ink/60">No memories are available to display just yet.</p>
+    </section>
     <section class="mt-20">
       <h2 class="h-display text-3xl">In the news</h2>
       <ul class="mt-6 divide-y divide-ink/10">
@@ -74,6 +97,7 @@
 </template>
 <script setup lang="ts">
 import memories from '~/data/memories.json'
+import facebookMemories from '~/data/facebook-memories.json'
 import news from '~/data/news.json'
 import { renderMemoryMarkdown } from '~/utils/memoryMarkdown'
 useSeoMeta({
@@ -86,7 +110,16 @@ interface MemoryEntry {
   approved: boolean
   submittedAt?: string
 }
+interface DisplayMemory {
+  id: string
+  name?: string
+  text: string
+  submittedAt?: string
+  postedAt?: string
+  memoryDate?: string
+}
 const memoryEntries: MemoryEntry[] = memories
+const sortOrder = ref<'newest' | 'oldest'>('newest')
 const items = [...news].sort((a, b) => (a.date < b.date ? 1 : -1))
 const submissionDateFormatter = new Intl.DateTimeFormat('en-US', {
   dateStyle: 'medium',
@@ -94,15 +127,30 @@ const submissionDateFormatter = new Intl.DateTimeFormat('en-US', {
   timeZone: 'UTC',
 })
 
-const approved = memoryEntries
-  .filter(m => m.approved)
-  .sort((a, b) => {
-    const timeA = submissionTime(a.submittedAt)
-    const timeB = submissionTime(b.submittedAt)
+const displayedMemories = computed(() => {
+  const entries: DisplayMemory[] = [
+    ...facebookMemories,
+    ...memoryEntries
+      .filter(m => m.approved)
+      .map((m, index) => ({ ...m, id: `submitted-${index}` })),
+  ]
+  return entries.sort((a, b) => {
+    const timeA = submissionTime(a.postedAt ?? a.submittedAt)
+    const timeB = submissionTime(b.postedAt ?? b.submittedAt)
     if (timeA === null) return timeB === null ? 0 : 1
     if (timeB === null) return -1
-    return timeB - timeA
+    return sortOrder.value === 'newest' ? timeB - timeA : timeA - timeB
   })
+})
+
+const postDateFormatter = new Intl.DateTimeFormat('en-US', {
+  dateStyle: 'long',
+  timeZone: 'UTC',
+})
+
+function formatPostedAt(value: string) {
+  return postDateFormatter.format(new Date(`${value}T00:00:00Z`))
+}
 
 function submissionTime(value?: string) {
   if (!value) return null

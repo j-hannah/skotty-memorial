@@ -7,6 +7,7 @@
           <h1 class="h-display mt-4 text-4xl leading-tight sm:text-5xl">{{ cameFromVisit ? 'Thank you for visiting Scott' : 'Visiting Scott' }}</h1>
           <p v-if="cameFromVisit" class="mt-6 max-w-xl text-lg leading-relaxed text-white/85">It means so much that you stopped by to remember him. Whether you knew Scott or are just getting to know him, we&rsquo;re glad you&rsquo;re here.</p>
           <p v-else class="mt-6 max-w-xl text-lg leading-relaxed text-white/85">Find information about visiting Scott&rsquo;s resting place and spend some time remembering him.</p>
+          <p v-if="cameFromVisit" class="mt-4 max-w-xl text-sm leading-relaxed text-white/75">If you&rsquo;d like, scan the QR code each time you visit to help our family keep a simple count of visits.</p>
           <NuxtLink to="/story" class="mt-8 inline-flex rounded-full bg-white px-6 py-3 text-sm font-semibold text-dusk hover:bg-sand">Get to know Scott</NuxtLink>
         </div>
         <img src="/photos/favs/scott-hannah-1.jpg" alt="Scott Hannah" class="aspect-[4/3] w-full rounded-3xl object-cover shadow-xl" />
