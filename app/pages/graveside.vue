@@ -70,9 +70,10 @@ useSeoMeta({
 })
 
 const facts = [
+  'Scott was born in Rome, New York, and moved with his family to Ohio on his fifth birthday. He spent about two years in Huber Heights before moving to South Charleston.',
   'Scott and his friend Tyler became the NO BULL Guys, sharing a message of kindness and standing up to bullying.',
   'Scott played piano, wrote music, and worked as a videographer.',
-  'At Southeastern High School, Scott ran track and cross country and played in the marching band.',
+  'At Southeastern High School, Scott ran track and cross country, played in the marching band, sang in choir, and took part in musicals.',
   'Scott loved music festivals, traveling, and spending time with family and friends.',
   'Scott adored his dog Harper and loved making people laugh.',
 ]

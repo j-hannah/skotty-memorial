@@ -26,19 +26,31 @@ test('the QR URL redirects to the graveside page with tracking intent', async ()
   assert.match(html, /findagrave\.com\/memorial\/247404853/)
 })
 
-test('direct visits show a general welcome and the home obituary links to it', async () => {
-  const [page, home] = await Promise.all([
+test('direct visits show a general welcome and the story and timeline include his childhood and school activities', async () => {
+  const [page, home, story] = await Promise.all([
     fetch(new URL('/graveside', origin)),
     fetch(new URL('/', origin)),
+    fetch(new URL('/story', origin)),
   ])
   assert.equal(page.status, 200)
   const html = await page.text()
   assert.match(html, /<h1[^>]*>Visiting Scott<\/h1>/)
   assert.doesNotMatch(html, /Thank you for visiting Scott/)
   assert.doesNotMatch(html, /scan the QR code each time you visit/)
+  assert.match(html, /born in Rome, New York, and moved with his family to Ohio on his fifth birthday/)
+  assert.match(html, /spent about two years in Huber Heights before moving to South Charleston/)
 
   assert.equal(home.status, 200)
   const homeHtml = await home.text()
   assert.match(homeHtml, /Scott is laid to rest at Greenlawn Cemetery in South Charleston, Ohio/)
   assert.match(homeHtml, /href="\/graveside"[^>]*>Visiting Scott/)
+  assert.match(homeHtml, /Moving to Ohio/)
+  assert.match(homeHtml, /spends about two years in Huber Heights before moving to South Charleston/)
+  assert.match(homeHtml, /Marching Band, choir, musicals, FCCLA/)
+  assert.equal(story.status, 200)
+  const storyHtml = await story.text()
+  assert.match(storyHtml, /born October 1, 1994, in Rome, New York/)
+  assert.match(storyHtml, /moved with his family to Ohio on his fifth birthday/)
+  assert.match(storyHtml, /spent about two years in Huber Heights before moving to South Charleston/)
+  assert.match(storyHtml, /sang in choir, took part in musicals/)
 })
